@@ -327,16 +327,6 @@ const brief = {
 }
 
 // 补充方法（SDD 0035，已取消）：旧的只读
-const amendmentSchema = z.object({
-  amendment_id: z.string().uuid(),
-  text: z.string(),
-  created_at: when,
-  status: z.enum(['open', 'used', 'declined']),
-  used_in_revision: z.number().int().min(1).nullable(),
-  declined_reason: z.string().nullable(),
-  declined_at: when,
-  declined_by: z.string().nullable(),
-})
 
 const answeredSchema = z.object({
   question_id: z.string().uuid(),
@@ -373,7 +363,6 @@ export const detailSchema = z.object({
   tests: z.array(testSchema),
   experts: z.array(expertSchema),
   timeline: z.array(eventSchema),
-  amendments: z.array(amendmentSchema),
   answered: z.array(answeredSchema),
 })
 
@@ -570,7 +559,6 @@ export type DeliveryItem = z.infer<typeof deliveryItem>
 export type Delivery = z.infer<typeof deliverySchema>
 export type Question = z.infer<typeof questionSchema>
 export type CaseResult = z.infer<typeof caseResultSchema>
-export type Amendment = z.infer<typeof amendmentSchema>
 export type Answered = z.infer<typeof answeredSchema>
 export type Event = z.infer<typeof eventSchema>
 export type Outputs = z.infer<typeof outputsSchema>

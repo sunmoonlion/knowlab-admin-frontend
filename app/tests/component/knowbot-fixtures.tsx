@@ -219,7 +219,6 @@ export function detail(overrides: Partial<Detail> = {}): Detail {
     tests: [],
     experts: [],
     timeline: [],
-    amendments: [],
     answered: [],
     ...overrides,
   }

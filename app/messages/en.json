@@ -389,7 +389,6 @@
     },
     "name": {
       "timeline": "Record",
-      "amendments": "Amendments (retired, read only)",
       "summary": "Latest of each process"
     },
     "summary": {
@@ -417,14 +416,6 @@
       "listed": "Listing: version {version} delivered to knowmart",
       "stopped": "Stopped: version {version}",
       "manualRelease": "Expert version {version} created by manual exception (not retested)"
-    },
-    "amendments": {
-      "title": "Amendments the user wrote earlier (SDD 0035, retired): kept as history, sources still traceable. From now on a change of method is a new idea version.",
-      "status": {
-        "open": "not used",
-        "used": "used in draft {revision}",
-        "declined": "not followed: {reason}"
-      }
     },
     "pages": {
       "acceptance": {

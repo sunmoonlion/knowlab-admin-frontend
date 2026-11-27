@@ -389,7 +389,6 @@
     },
     "name": {
       "timeline": "记录",
-      "amendments": "补充方法（已取消，只读）",
       "summary": "每个过程最新的一项"
     },
     "summary": {
@@ -417,14 +416,6 @@
       "listed": "上架：第 {version} 版交 knowmart",
       "stopped": "停用：第 {version} 版",
       "manualRelease": "人工特批成为专家第 {version} 版（本修订未复测）"
-    },
-    "amendments": {
-      "title": "用户以前写的补充方法（SDD 0035，已取消）：留作历史，出处照旧可查。以后改方法就是改创意、出新版本。",
-      "status": {
-        "open": "没用上",
-        "used": "用进了第 {revision} 稿",
-        "declined": "没照做：{reason}"
-      }
     },
     "pages": {
       "acceptance": {

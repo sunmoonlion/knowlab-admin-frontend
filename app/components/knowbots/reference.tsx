@@ -6,7 +6,6 @@ import { useState } from 'react'
 
 import type {
   Acceptance,
-  Amendment,
   Answered,
   CaseResult,
   Draft,
@@ -286,32 +285,6 @@ export function AcceptanceSheet({ acceptance }: { acceptance: Acceptance }) {
       <p className="text-muted-foreground text-xs">
         {t('byAt', { who: acceptance.decided_by, at: when(acceptance.decided_at) })}
       </p>
-    </div>
-  )
-}
-
-/** 旧的补充方法（SDD 0035，已取消）：只读，出处照旧可查。 */
-export function Amendments({ amendments }: { amendments: Amendment[] }) {
-  const t = useTranslations('knowbots')
-  if (amendments.length === 0) return null
-  return (
-    <div className="space-y-2">
-      <p className="text-muted-foreground">{t('amendments.title')}</p>
-      <ul className="divide-y">
-        {amendments.map((a) => (
-          <li key={a.amendment_id} className="space-y-1 py-2 first:pt-0 last:pb-0">
-            <p className="whitespace-pre-wrap">{a.text}</p>
-            <p className="text-muted-foreground text-xs">
-              {a.status === 'used'
-                ? t('amendments.status.used', { revision: a.used_in_revision ?? 0 })
-                : a.status === 'declined'
-                  ? t('amendments.status.declined', { reason: a.declined_reason ?? '' })
-                  : t('amendments.status.open')}
-            </p>
-            <p className="font-mono text-xs break-all">amendment:{a.amendment_id}</p>
-          </li>
-        ))}
-      </ul>
     </div>
   )
 }

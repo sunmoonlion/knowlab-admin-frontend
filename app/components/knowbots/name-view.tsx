@@ -7,7 +7,6 @@ import type { Detail, Event, Summary } from '@/contracts/knowbots'
 import { Link } from '@/i18n/navigation'
 import { fetchDetail } from '@/lib/knowbots/client'
 
-import { Amendments } from './reference'
 import { Card, KEY, loadFailed, useWhen, type Translate } from './shared'
 
 // 一个名称的详情页（SDD 0037 第九节）：顶上一行每个过程最新的一项；下面按时间排的记录，
@@ -39,11 +38,6 @@ export function NameView({ requestId }: { requestId: string }) {
           <p className="text-muted-foreground mt-3 text-xs">{t('tests.backfilled')}</p>
         ) : null}
       </Card>
-      {life.amendments.length > 0 ? (
-        <Card title={t('name.amendments')}>
-          <Amendments amendments={life.amendments} />
-        </Card>
-      ) : null}
     </div>
   )
 }
