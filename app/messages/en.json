@@ -921,6 +921,7 @@
       "draft": "AI draft",
       "instruction": "What to change (one line)",
       "revise": "Ask AI to change",
+      "more": "Earlier rounds",
       "round": "Round {n} · {status} · spent {spent} / limit {limit}"
     },
     "publish": {

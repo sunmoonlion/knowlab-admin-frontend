@@ -921,6 +921,7 @@
       "draft": "AI 起草",
       "instruction": "让 AI 改什么（一句话）",
       "revise": "让 AI 改",
+      "more": "查看更早轮次",
       "round": "第 {n} 轮 · {status} · 花了 {spent} / 上限 {limit}"
     },
     "publish": {

@@ -1,6 +1,6 @@
 'use client'
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
@@ -96,10 +96,13 @@ function Editor({
     queryKey: [...KEY, 'operator-preview', requestId, server.revision],
     queryFn: () => previewOperator(requestId),
   })
-  const rounds = useQuery({
+  const rounds = useInfiniteQuery({
     queryKey: [...KEY, 'operator-rounds', requestId],
-    queryFn: () => fetchOperatorRounds(requestId),
+    initialPageParam: null as number | null,
+    queryFn: ({ pageParam }) => fetchOperatorRounds(requestId, pageParam),
+    getNextPageParam: (page) => page.next_before,
   })
+  const visibleRounds = rounds.data?.pages.flatMap((page) => page.incubations) ?? []
   const refresh = () =>
     client.invalidateQueries({ queryKey: [...KEY, 'operator-workdraft', requestId] })
   const send = useMutation({
@@ -122,7 +125,7 @@ function Editor({
     onError,
   })
   const publish = useMutation({
-    mutationFn: () => publishOperator(requestId, csrfToken),
+    mutationFn: (token: string) => publishOperator(requestId, csrfToken, token),
     onSuccess: async (made) => {
       setMessage(t('published', { version: made.version, revision: made.revision }))
       await onDone()
@@ -280,9 +283,9 @@ function Editor({
               {t('ai.revise')}
             </button>
           </div>
-          {(rounds.data ?? []).length ? (
+          {visibleRounds.length ? (
             <ul className="text-muted-foreground mt-2 space-y-0.5 text-xs">
-              {(rounds.data ?? []).map((r) => (
+              {visibleRounds.map((r) => (
                 <li key={r.incubation_id}>
                   {t('ai.round', {
                     n: r.round,
@@ -293,6 +296,11 @@ function Editor({
                 </li>
               ))}
             </ul>
+          ) : null}
+          {rounds.hasNextPage ? (
+            <button type="button" disabled={rounds.isFetchingNextPage} onClick={() => rounds.fetchNextPage()}>
+              {t('ai.more')}
+            </button>
           ) : null}
         </Card>
 
@@ -416,7 +424,7 @@ function Editor({
               overlap ||
               publish.isPending
             }
-            onClick={() => publish.mutate()}
+            onClick={() => preview.data && publish.mutate(preview.data.preview_token)}
           >
             {t('publish.submit')}
           </button>

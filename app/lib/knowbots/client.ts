@@ -322,16 +322,17 @@ export async function previewOperator(requestId: string): Promise<Preview> {
 }
 
 // 平台模式出一版：准专家记平台；最新一版创意要正式受理过，出处只认作者的
-export async function publishOperator(requestId: string, csrfToken: string): Promise<Published> {
+export async function publishOperator(requestId: string, csrfToken: string, previewToken: string): Promise<Published> {
   const answer = await requestJson(`${workdraftOf(requestId)}/publish`, {
     method: 'POST',
+    body: { preview_token: previewToken },
     csrfToken,
   })
   return parse(publishedSchema, answer)
 }
 
-export async function fetchOperatorRounds(requestId: string): Promise<Round[]> {
-  return parse(roundsSchema, await requestJson(`${workdraftOf(requestId)}/incubations`)).incubations
+export async function fetchOperatorRounds(requestId: string, before: number | null = null) {
+  return parse(roundsSchema, await requestJson(`${workdraftOf(requestId)}/incubations${before === null ? '' : `?before=${before}`}`))
 }
 
 // 运营发起一轮 AI：在作者的账号、作者的电脑上、用作者的 key，上限是作者设的

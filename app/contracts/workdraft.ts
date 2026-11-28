@@ -61,6 +61,7 @@ const outputSchema = z.object({
 const checkSchema = z.object({
   template: z.enum(TEMPLATE_NAMES as [Template, ...Template[]]),
   params: z.record(z.string(), z.unknown()),
+  when_input_present: z.string().nullable().optional(),
 })
 const onFailSchema = z.object({
   kind: z.enum(['rework', 'back', 'ask']),
@@ -145,6 +146,7 @@ export type ProposalIn = {
 export const problemSchema = z.object({ path: z.string(), message: z.string() })
 
 export const previewSchema = z.object({
+  preview_token: z.string().regex(/^[a-f0-9]{64}$/),
   contract_version: z.literal(1),
   version: z.string(),
   manifest: z.record(z.string(), z.unknown()),
@@ -225,6 +227,7 @@ export const roundSchema = z.object({
 export const roundsSchema = z.object({
   contract_version: z.literal(1),
   incubations: z.array(roundSchema),
+  next_before: z.number().int().positive().nullable(),
 })
 export const oneRoundSchema = z.object({
   contract_version: z.literal(1),

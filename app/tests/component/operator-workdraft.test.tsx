@@ -66,11 +66,12 @@ function workdraft(over: Partial<Workdraft> = {}): Workdraft {
 beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(fetchOperatorWorkdraft).mockResolvedValue(workdraft())
-  vi.mocked(fetchOperatorRounds).mockResolvedValue([])
+  vi.mocked(fetchOperatorRounds).mockResolvedValue({ contract_version: 1, incubations: [], next_before: null })
   vi.mocked(previewOperator).mockResolvedValue({
     contract_version: 1,
     version: '1',
     manifest: {},
+    preview_token: 'a'.repeat(64),
     problems: [],
   })
 })
@@ -110,6 +111,6 @@ describe('平台孵化的工作稿（专家孵化方案第十二节）', () => {
     fireEvent.click(screen.getByRole('button', { name: m.pending.withdraw }))
     await waitFor(() => expect(withdrawProposal).toHaveBeenCalledWith(REQUEST, PROPOSAL, CSRF))
     fireEvent.click(screen.getByRole('button', { name: m.publish.submit }))
-    await waitFor(() => expect(publishOperator).toHaveBeenCalledWith(REQUEST, CSRF))
+    await waitFor(() => expect(publishOperator).toHaveBeenCalledWith(REQUEST, CSRF, 'a'.repeat(64)))
   })
 })

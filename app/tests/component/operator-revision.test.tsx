@@ -44,7 +44,7 @@ const labels = messages.operatorWorkdraft
 beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(fetchOperatorWorkdraft).mockResolvedValue(saved)
-  vi.mocked(fetchOperatorRounds).mockResolvedValue([])
+  vi.mocked(fetchOperatorRounds).mockResolvedValue({ contract_version: 1, incubations: [], next_before: null })
 })
 it('预检返回前不能出一版', async () => {
   let finish!: (v: Awaited<ReturnType<typeof previewOperator>>) => void
@@ -61,7 +61,7 @@ it('预检返回前不能出一版', async () => {
     finish({
       contract_version: 1,
       version: '1',
-      manifest: {},
+      preview_token: 'a'.repeat(64), manifest: {},
       problems: [{ path: 'name', message: '名称依据不足' }],
     }),
   )
@@ -72,7 +72,7 @@ it('刷新时作者改了另一个字段，保留运营未提交的名称及理�
   vi.mocked(previewOperator).mockResolvedValue({
     contract_version: 1,
     version: '1',
-    manifest: {},
+    preview_token: 'a'.repeat(64), manifest: {},
     problems: [],
   })
   let client!: QueryClient

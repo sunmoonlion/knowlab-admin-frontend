@@ -31,7 +31,7 @@ type Params = Record<string, unknown>
 export function switchTemplate(check: Check, template: Template): Check {
   const takes = [...TEMPLATES[template].required, ...TEMPLATES[template].optional] as string[]
   const path = check.params.path
-  return { template, params: takes.includes('path') && path !== undefined ? { path } : {} }
+  return { ...check, template, params: takes.includes('path') && path !== undefined ? { path } : {} }
 }
 
 function withParam(params: Params, name: string, value: unknown): Params {
