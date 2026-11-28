@@ -173,3 +173,13 @@ test('sitemap uses the runtime application origin', async ({ request, baseURL })
   expect(response.status()).toBe(200)
   expect(await response.text()).toContain(`${baseURL}/en`)
 })
+
+test('retired admin shortcuts return 404 for signed-in users', async ({ request }) => {
+  for (const route of ['avatars', 'ideas', 'experts', 'knowbots']) {
+    const response = await request.get('/zh-CN/' + route, {
+      headers: { Cookie: 'sunmoonai_knowlab_admin_sid=e2e-session' },
+      maxRedirects: 0,
+    })
+    expect(response.status(), route).toBe(404)
+  }
+})
