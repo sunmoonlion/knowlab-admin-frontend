@@ -479,10 +479,16 @@
       "fromStepId": "{step} 这一步写的"
     },
     "questions": {
+      "confirmedMaterials": "已确认 {count} 份资料",
+      "sent": "运行方已收到答复。",
+      "saved": "答复已保存，等待重送。",
+      "pending": "等待送达运行方。",
+      "loadFailed": "问题清单读取失败。",
       "title": "待回答的问题",
       "intro": "测试跑到要人决定的地方停下了，答完接着跑。审批由我们答；反问和开步前的提问先归用户本人（C-L1）。确认只是跑法问题（不涉及口径、取舍、阈值）的，写一句理由改由我们答；我们答的不算用户确认，不记进答过的提问、不进规则出处。",
       "failed": "没成功（{code}）。",
       "kind": {
+        "data": "资料确认",
         "tool_approval": "审批",
         "question": "反问",
         "ask_before": "开步前的提问"

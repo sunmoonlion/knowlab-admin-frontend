@@ -298,7 +298,11 @@ export function AnsweredList({ answered }: { answered: Answered[] }) {
       <ul className="space-y-1">
         {answered.map((a) => (
           <li key={a.question_id}>
-            {a.text} → {a.answer?.text ?? a.answer?.option_id ?? a.answer?.decision} ·{' '}
+            {a.text} →{' '}
+            {a.answer?.data
+              ? t('questions.confirmedMaterials', { count: a.answer.data.items.length })
+              : (a.answer?.text ?? a.answer?.option_id ?? a.answer?.decision)}{' '}
+            ·{' '}
             {a.answered_by === 'user'
               ? t('answeredBy.user')
               : a.route_reason

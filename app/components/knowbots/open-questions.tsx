@@ -29,6 +29,7 @@ export function OpenQuestions({
   const t = useTranslations('knowbots.questions')
   const client = useQueryClient()
   const [failed, setFailed] = useState<string | null>(null)
+  const [delivery, setDelivery] = useState<boolean | null>(null)
   const done = () => {
     setFailed(null)
     return client.invalidateQueries({ queryKey: KEY })
@@ -40,7 +41,10 @@ export function OpenQuestions({
   const answer = useMutation({
     mutationFn: ({ id, value }: { id: string; value: AnswerInput }) =>
       answerQuestion(id, value, csrfToken),
-    onSuccess: done,
+    onSuccess: (sent) => {
+      setDelivery(sent)
+      return done()
+    },
     onError,
   })
   const route = useMutation({
@@ -55,13 +59,14 @@ export function OpenQuestions({
     onError,
   })
 
-  if (questions.length === 0) return null
+  if (questions.length === 0 && delivery === null) return null
   return (
     <section aria-label={t('title')} className="space-y-3">
       <h3 className="font-medium">
         {t('title')} · {questions.length}
       </h3>
       <p className="text-muted-foreground text-sm">{t('intro')}</p>
+      {delivery !== null ? <p role="status">{t(delivery ? 'sent' : 'saved')}</p> : null}
       {failed ? (
         <p className="text-destructive text-sm" role="alert">
           {failed}
@@ -100,7 +105,11 @@ function QuestionCard({ question: q, busy, onAnswer, onToUser, onTake }: CardPro
       </p>
       <p className="mt-1 whitespace-pre-wrap">{q.text}</p>
       {q.last_error ? <p className="text-destructive">{q.last_error}</p> : null}
-      {q.route === 'user' ? (
+      {q.awaiting_delivery ? (
+        <p>{t('pending')}</p>
+      ) : q.kind === 'data' ? (
+        <p>{t('withUser')}</p>
+      ) : q.route === 'user' ? (
         <div className="mt-2 space-y-2">
           <p className="text-muted-foreground">{t('withUser')}</p>
           <label className="block">

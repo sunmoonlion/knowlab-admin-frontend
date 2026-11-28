@@ -100,6 +100,8 @@ export function TestsView({
             key={current.test.test_id}
             item={current}
             test={current.test}
+            questionsFailed={questions.isError}
+            retryQuestions={() => void questions.refetch()}
             questions={(questions.data ?? []).filter((q) => q.draft_id === current.test?.draft_id)}
             {...props}
           />
@@ -197,11 +199,15 @@ function TestProcess({
   item,
   test,
   questions,
+  questionsFailed,
+  retryQuestions,
   ...props
 }: CardProps & {
   item: TestItem
   test: Test
   questions: Parameters<typeof OpenQuestions>[0]['questions']
+  questionsFailed: boolean
+  retryQuestions: () => void
 }) {
   const t = useTranslations('knowbots')
   const when = useWhen()
@@ -246,6 +252,14 @@ function TestProcess({
             </div>
           )}
         </Card>
+        {active && questionsFailed ? (
+          <p role="alert">
+            {t('questions.loadFailed')}{' '}
+            <button type="button" onClick={retryQuestions}>
+              {t('refresh')}
+            </button>
+          </p>
+        ) : null}
         {active ? <OpenQuestions questions={questions} csrfToken={props.csrfToken} /> : null}
       </section>
       <SidePanel

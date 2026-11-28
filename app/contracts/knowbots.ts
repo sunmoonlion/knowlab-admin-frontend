@@ -330,11 +330,20 @@ const brief = {
 
 const answeredSchema = z.object({
   question_id: z.string().uuid(),
-  kind: z.enum(['tool_approval', 'question', 'ask_before']),
+  kind: z.enum(['tool_approval', 'question', 'ask_before', 'data']),
   case_id: z.string(),
   key: z.string().nullable(),
   text: z.string(),
-  answer: z.record(z.string(), z.string()).nullable(),
+  answer: z
+    .object({
+      text: z.string().optional(),
+      option_id: z.string().optional(),
+      decision: z.string().optional(),
+      data: z
+        .object({ items: z.array(z.object({ name: z.string().optional() })).default([]) })
+        .optional(),
+    })
+    .nullable(),
   answered_by: z.enum(['operator', 'user']).nullable(),
   answered_at: when,
   draft_id: z.string().uuid(),
@@ -426,7 +435,7 @@ export const deliveryBoardSchema = boardOf('delivery', deliveryItem)
 // 运营写一句理由改派给自己（operator）才能答（C-L1，审读第 2 条）
 const questionSchema = z.object({
   question_id: z.string().uuid(),
-  kind: z.enum(['tool_approval', 'question', 'ask_before']),
+  kind: z.enum(['tool_approval', 'question', 'ask_before', 'data']),
   text: z.string().min(1).max(4000),
   options: z.array(z.object({ id: z.string(), label: z.string() })),
   allow_free_text: z.boolean(),
@@ -441,6 +450,7 @@ const questionSchema = z.object({
   route_reason: z.string().nullable(),
   owner_subject: z.string(),
   last_error: z.string().nullable(),
+  awaiting_delivery: z.boolean().optional(),
 })
 
 export const questionsSchema = z.object({

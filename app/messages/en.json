@@ -479,10 +479,16 @@
       "fromStepId": "written by step {step}"
     },
     "questions": {
+      "confirmedMaterials": "Confirmed materials: {count}",
+      "sent": "The runtime received the answer.",
+      "saved": "Answer saved. Delivery will be retried.",
+      "pending": "Awaiting delivery to the runtime.",
+      "loadFailed": "Could not load questions.",
       "title": "Questions to answer",
       "intro": "The test stopped where a person has to decide; it continues once answered. We answer approvals; questions and ask-before prompts go to the user first (C-L1). If one is only about how to run, say why in one line and answer it ourselves; our answers are not the user's confirmation and are not remembered as answered prompts or put into the rule sources.",
       "failed": "That did not work ({code}).",
       "kind": {
+        "data": "Data confirmation",
         "tool_approval": "Approval",
         "question": "Question",
         "ask_before": "Before-step question"

@@ -1,6 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { OpenQuestions } from '@/components/knowbots/open-questions'
+import { detailSchema, questionsSchema } from '@/contracts/knowbots'
 import { AcceptanceView } from '@/components/knowbots/acceptance-view'
 import { DeliveryView } from '@/components/knowbots/delivery-view'
 import { IncubationView } from '@/components/knowbots/incubation-view'
@@ -10,6 +12,7 @@ import { Cases } from '@/components/knowbots/reference'
 import { ApiClientError } from '@/lib/api/client'
 import {
   accept,
+  answerQuestion,
   decideLight,
   draftAction,
   returnExpert,
@@ -375,6 +378,18 @@ describe('测试', () => {
     expect(await screen.findByText(k.errorCodes.model_key_missing)).toBeInTheDocument()
   })
 
+  it('读取待答问题失败时保留试跑并可单独重试', async () => {
+    vi.mocked(fetchTests).mockResolvedValue([
+      { ...BRIEF, category: 'running', draft: null, test: testRecord() },
+    ])
+    vi.mocked(fetchQuestions).mockRejectedValueOnce(new Error('offline')).mockResolvedValue([])
+    renderWith(<TestsView csrfToken={CSRF} category="running" />)
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(k.questions.loadFailed)
+    fireEvent.click(within(alert).getByRole('button', { name: k.refresh }))
+    await waitFor(() => expect(screen.queryByText(k.questions.loadFailed)).not.toBeInTheDocument())
+  })
+
   it('在跑的：进度、刷新、判定卡住', async () => {
     vi.mocked(fetchTests).mockResolvedValue([
       {
@@ -635,4 +650,60 @@ describe('详情页', () => {
     )
     expect(screen.getByText(k.tests.backfilled)).toBeInTheDocument()
   })
+})
+
+it.each([true, false])(
+  'keeps data confirmation with the author and displays sent=%s',
+  async (sent) => {
+    const base = {
+      question_id: REQUEST,
+      kind: 'data',
+      text: 'pick data',
+      options: [],
+      allow_free_text: false,
+      case_id: 'c1',
+      step_id: null,
+      asked_at: 'now',
+      title: 'test',
+      request_id: REQUEST,
+      label: 'd',
+      draft_id: DRAFT,
+      route: 'user',
+      route_reason: null,
+      owner_subject: 'author',
+      last_error: null,
+    }
+    const rows = questionsSchema.parse({
+      contract_version: 1,
+      questions: [
+        base,
+        { ...base, question_id: TEST, kind: 'tool_approval', route: null, text: 'allow tool' },
+      ],
+    }).questions
+    vi.mocked(answerQuestion).mockResolvedValue(sent)
+    renderWith(<OpenQuestions questions={rows} csrfToken={CSRF} />)
+    expect(screen.getByText('pick data')).toBeVisible()
+    expect(screen.queryByRole('button', { name: k.questions.take })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: k.questions.approve }))
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      sent ? k.questions.sent : k.questions.saved,
+    )
+  },
+)
+
+it('reads an operator detail after the author confirms materials', () => {
+  const item = {
+    question_id: REQUEST,
+    kind: 'data',
+    case_id: 'c1',
+    key: null,
+    text: 'test materials',
+    answer: { data: { grant_id: 'internal', items: [{ name: 'Report', material_id: '1' }] } },
+    answered_by: 'user',
+    answered_at: '2026-11-26T00:00:00Z',
+    draft_id: DRAFT,
+    route_reason: null,
+  }
+  const got = detailSchema.parse({ ...detail(), answered: [item] }).answered[0]
+  expect(got.answer?.data).toEqual({ items: [{ name: 'Report' }] })
 })
