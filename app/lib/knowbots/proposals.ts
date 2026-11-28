@@ -37,6 +37,7 @@ export function toProposals(
   const after = new Set(local.steps.map((s) => s.id))
   for (const step of saved.steps)
     if (!after.has(step.id)) out.push({ path: `steps/${step.id}`, op: 'remove', reason })
+  const order = saved.steps.filter((step) => after.has(step.id)).map((step) => step.id)
   local.steps.forEach((step, index) => {
     const old = before.get(step.id)
     if (!old) {
@@ -46,16 +47,18 @@ export function toProposals(
         value: { ...step, advanced: undefined },
         reason,
       })
-      return
+      order.push(step.id)
+    } else {
+      for (const field of PROPOSABLE)
+        if (!same(step[field], old[field])) set(`steps/${step.id}/${field}`, step[field])
+      if (!same(step.advanced, old.advanced)) skipped.push(`steps/${step.id}/advanced`)
     }
-    for (const field of PROPOSABLE)
-      if (!same(step[field], old[field])) set(`steps/${step.id}/${field}`, step[field])
-    if (!same(step.advanced, old.advanced)) skipped.push(`steps/${step.id}/advanced`)
-    // 留下来的步骤换了位置：挪到第几位（从 0 起）
-    const kept = saved.steps.filter((s) => after.has(s.id)).map((s) => s.id)
-    const keptNow = local.steps.filter((s) => before.has(s.id)).map((s) => s.id)
-    if (kept.indexOf(step.id) !== keptNow.indexOf(step.id))
+    const position = order.indexOf(step.id)
+    if (position !== index) {
       out.push({ path: `steps/${step.id}`, op: 'move', value: index, reason })
+      order.splice(position, 1)
+      order.splice(index, 0, step.id)
+    }
   })
   return { proposals: out, skipped }
 }

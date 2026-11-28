@@ -54,12 +54,26 @@ describe('改动算成提议（专家孵化方案第十二节）', () => {
     expect(skipped).toEqual(['data_picks', 'steps/a/advanced'])
   })
 
-  it('只换了顺序：两步都挪', () => {
+  it('交换两步时只需挪动一次', () => {
     const saved = body()
     const local = body({ steps: [saved.steps[1], saved.steps[0]] })
     expect(toProposals(saved, local, 'x').proposals).toEqual([
       { path: 'steps/b', op: 'move', value: 0, reason: 'x' },
-      { path: 'steps/a', op: 'move', value: 1, reason: 'x' },
     ])
   })
+})
+
+it('reconstructs a middle insertion when all proposals are accepted in order', () => {
+  const original = body()
+  const local = body({ steps: [original.steps[0], newStep('x'), original.steps[1]] })
+  const ids = original.steps.map((s) => s.id)
+  for (const change of toProposals(original, local, '复核').proposals) {
+    const id = change.path.slice('steps/'.length)
+    if (change.op === 'add') ids.push(id)
+    if (change.op === 'move') {
+      ids.splice(ids.indexOf(id), 1)
+      ids.splice(Number(change.value), 0, id)
+    }
+  }
+  expect(ids).toEqual(['a', 'x', 'b'])
 })
