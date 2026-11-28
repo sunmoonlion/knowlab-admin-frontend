@@ -1,5 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react'
-import { useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { QueryClient } from '@tanstack/react-query'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { OperatorWorkdraft } from '@/components/knowbots/operator-workdraft'
 import { KEY } from '@/components/knowbots/shared'
@@ -75,12 +75,8 @@ it('刷新时作者改了另一个字段，保留运营未提交的名称及理�
     preview_token: 'a'.repeat(64), manifest: {},
     problems: [],
   })
-  let client!: QueryClient
-  function Page() {
-    client = useQueryClient()
-    return <OperatorWorkdraft requestId={REQUEST} csrfToken={CSRF} />
-  }
-  renderWith(<Page />)
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  renderWith(<OperatorWorkdraft requestId={REQUEST} csrfToken={CSRF} />, client)
   const name = messages.workdraft.expert.name
   fireEvent.change(await screen.findByLabelText(name), { target: { value: '运营想提议的名称' } })
   fireEvent.change(screen.getByLabelText(labels.send.reason), { target: { value: '补全核验范围' } })

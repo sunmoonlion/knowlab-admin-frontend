@@ -269,8 +269,7 @@ export function outputs(overrides: Partial<Outputs> = {}): Outputs {
   }
 }
 
-export function renderWith(node: React.ReactNode) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+export function renderWith(node: React.ReactNode, client = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
   return render(
     <QueryClientProvider client={client}>
       <NextIntlClientProvider locale="zh-CN" messages={messages} timeZone="Asia/Shanghai">

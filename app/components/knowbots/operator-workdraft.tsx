@@ -69,13 +69,17 @@ function Editor({
   const [base, setBase] = useState(server)
   const [overlap, setOverlap] = useState(false)
   if (server.revision !== base.revision) {
-    let conflicting = false
+    const fields = ['name', 'tagline', 'scope', 'steps', 'data_picks'] as const
+    const conflicting = fields.some(key => {
+      const previous = JSON.stringify(base.body[key])
+      const local = JSON.stringify(body[key])
+      const incoming = JSON.stringify(server.body[key])
+      return local !== previous && incoming !== previous && local !== incoming
+    })
     function retain<K extends keyof WorkdraftBody>(key: K): WorkdraftBody[K] {
       const before = JSON.stringify(base.body[key])
       const local = JSON.stringify(body[key])
-      const incoming = JSON.stringify(server.body[key])
       if (before === local) return server.body[key]
-      if (before !== incoming && local !== incoming) conflicting = true
       return body[key]
     }
     setBody({
