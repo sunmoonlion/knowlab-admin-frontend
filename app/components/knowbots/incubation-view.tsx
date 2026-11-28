@@ -218,12 +218,16 @@ function Hatch({
           <Card title={t('hatch.editor')}>
             <p className="text-muted-foreground mb-3">{t('hatch.editorHint')}</p>
             <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href={`/names/${item.request_id}/workdraft`}
-                className="primary-button inline-block"
-              >
-                {t('hatch.openEditor')}
-              </Link>
+              {version.version === Math.max(...accepted.map((v) => v.version)) ? (
+                <Link
+                  href={`/names/${item.request_id}/workdraft`}
+                  className="primary-button inline-block"
+                >
+                  {t('hatch.openEditor')}
+                </Link>
+              ) : (
+                <p>{t('hatch.previousVersion')}</p>
+              )}
               {onCancel ? (
                 <button type="button" className="secondary-button" onClick={onCancel}>
                   {t('hatch.cancel')}

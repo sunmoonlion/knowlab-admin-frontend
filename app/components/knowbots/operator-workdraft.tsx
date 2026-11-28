@@ -1,6 +1,6 @@
 'use client'
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
@@ -41,21 +41,14 @@ export function OperatorWorkdraft({
     queryKey: [...KEY, 'operator-workdraft', requestId],
     queryFn: () => fetchOperatorWorkdraft(requestId),
   })
-  if (loaded.isError)
+  if (loaded.isError && !loaded.data)
     return (
       <p className="text-destructive mt-6 text-sm" role="alert">
         {t('loadFailed')}
       </p>
     )
   if (!loaded.data) return <p className="text-muted-foreground mt-6 text-sm">{t('loading')}</p>
-  return (
-    <Editor
-      key={loaded.data.revision}
-      server={loaded.data}
-      requestId={requestId}
-      csrfToken={csrfToken}
-    />
-  )
+  return <Editor key={requestId} server={loaded.data} requestId={requestId} csrfToken={csrfToken} />
 }
 
 function Editor({
@@ -73,6 +66,28 @@ function Editor({
   const client = useQueryClient()
   const { failed, onError, onDone } = useFeedback()
   const [body, setBody] = useState<WorkdraftBody>(server.body)
+  const [base, setBase] = useState(server)
+  const [overlap, setOverlap] = useState(false)
+  if (server.revision !== base.revision) {
+    let conflicting = false
+    function retain<K extends keyof WorkdraftBody>(key: K): WorkdraftBody[K] {
+      const before = JSON.stringify(base.body[key])
+      const local = JSON.stringify(body[key])
+      const incoming = JSON.stringify(server.body[key])
+      if (before === local) return server.body[key]
+      if (before !== incoming && local !== incoming) conflicting = true
+      return body[key]
+    }
+    setBody({
+      name: retain('name'),
+      tagline: retain('tagline'),
+      scope: retain('scope'),
+      steps: retain('steps'),
+      data_picks: retain('data_picks'),
+    })
+    setOverlap(overlap || conflicting)
+    setBase(server)
+  }
   const [reason, setReason] = useState('')
   const [instruction, setInstruction] = useState('')
   const [message, setMessage] = useState<string | null>(null)
@@ -80,7 +95,6 @@ function Editor({
   const preview = useQuery({
     queryKey: [...KEY, 'operator-preview', requestId, server.revision],
     queryFn: () => previewOperator(requestId),
-    placeholderData: keepPreviousData,
   })
   const rounds = useQuery({
     queryKey: [...KEY, 'operator-rounds', requestId],
@@ -89,9 +103,10 @@ function Editor({
   const refresh = () =>
     client.invalidateQueries({ queryKey: [...KEY, 'operator-workdraft', requestId] })
   const send = useMutation({
-    mutationFn: () => propose(requestId, drafted, csrfToken),
-    onSuccess: async () => {
-      setReason('')
+    mutationFn: (_submitted: WorkdraftBody) => propose(requestId, drafted, csrfToken),
+    onSuccess: async (_, submitted) => {
+      setBody((current) => (current === submitted ? server.body : current))
+      setReason((current) => (current === reason ? '' : current))
       setMessage(t('sent', { n: drafted.length }))
       await onDone()
       await refresh()
@@ -164,6 +179,24 @@ function Editor({
           </p>
         ) : null}
 
+        {overlap && (
+          <div role="alert">
+            {t('send.overlap')}
+            <button type="button" className="secondary-button" onClick={() => setOverlap(false)}>
+              {t('send.keep')}
+            </button>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => {
+                setBody(server.body)
+                setOverlap(false)
+              }}
+            >
+              {t('send.reset')}
+            </button>
+          </div>
+        )}
         <Card title={t('send.title', { n: drafted.length })}>
           {skipped.length ? (
             <p className="text-amber-800 dark:text-amber-300">{t('send.skipped')}</p>
@@ -182,8 +215,8 @@ function Editor({
             <button
               type="button"
               className="primary-button"
-              disabled={drafted.length === 0 || !reason.trim() || send.isPending}
-              onClick={() => send.mutate()}
+              disabled={drafted.length === 0 || !reason.trim() || overlap || send.isPending}
+              onClick={() => send.mutate(body)}
             >
               {t('send.submit')}
             </button>
@@ -191,7 +224,10 @@ function Editor({
               type="button"
               className="secondary-button"
               disabled={drafted.length === 0}
-              onClick={() => setBody(server.body)}
+              onClick={() => {
+                setBody(server.body)
+                setOverlap(false)
+              }}
             >
               {t('send.reset')}
             </button>
@@ -353,7 +389,11 @@ function Editor({
         </Group>
 
         <Card title={t('publish.title')}>
-          {problems.length ? (
+          {preview.isError ? (
+            <p role="alert">{t('loadFailed')}</p>
+          ) : !preview.isSuccess || preview.isFetching ? (
+            <p>{t('loading')}</p>
+          ) : problems.length ? (
             <ul className="text-destructive list-disc space-y-0.5 pl-5 text-xs">
               {problems.map((p, i) => (
                 <li key={i}>
@@ -368,7 +408,14 @@ function Editor({
           <button
             type="button"
             className="primary-button mt-2"
-            disabled={problems.length > 0 || drafted.length > 0 || publish.isPending}
+            disabled={
+              !preview.isSuccess ||
+              preview.isFetching ||
+              problems.length > 0 ||
+              drafted.length > 0 ||
+              overlap ||
+              publish.isPending
+            }
             onClick={() => publish.mutate()}
           >
             {t('publish.submit')}

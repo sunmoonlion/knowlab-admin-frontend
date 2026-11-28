@@ -256,7 +256,11 @@ export function ColumnLayout<F extends string, I>({
     defaultFilter
   const shown = items.filter((item) => categoryOf(item).includes(filter))
   const current =
-    (pickedItem && categoryOf(pickedItem).includes(filter) ? pickedItem : null) ?? shown[0] ?? null
+    pickedItem && categoryOf(pickedItem).includes(filter)
+      ? pickedItem
+      : picked && (!pickedItem || chosen === null)
+        ? null
+        : (shown[0] ?? null)
   return (
     <div className="mt-6 space-y-4">
       {failed || actions ? (

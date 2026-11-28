@@ -382,7 +382,7 @@ function Picks({
     <fieldset className="text-xs">
       <legend className="text-muted-foreground">{label}</legend>
       <div className="flex flex-wrap gap-3">
-        {options.map((o) => (
+        {[...new Set([...options, ...value])].map((o) => (
           <label key={o} className="flex items-center gap-1">
             <input
               type="checkbox"

@@ -491,6 +491,7 @@ export const OUTCOMES = [
 const stepOutputSchema = z.object({
   step_id: z.string().min(1).max(128),
   title: z.string().max(200).optional(),
+  current: z.boolean().optional(),
   outcome: z.enum(OUTCOMES),
   artifact: z.unknown().optional(),
   artifact_omitted_bytes: z.number().int().min(0).nullable().optional(),
@@ -498,19 +499,34 @@ const stepOutputSchema = z.object({
   checks: z.array(outputCheckSchema).max(64).optional(),
 })
 
+const deliverableSchema = z.object({
+  path: z.string().max(1024),
+  text: z.string(),
+  truncated: z.boolean().optional(),
+  step_id: z.string().max(128).nullable().optional(),
+})
+const finalOutputSchema = z.object({
+  method_id: z.string().min(1).max(48),
+  instance_id: z.string().min(1).max(48),
+  result: z
+    .object({
+      id: z.string().uuid(),
+      version: z.number().int().min(1),
+      digest: z.string().regex(/^[0-9a-f]{64}$/),
+    })
+    .nullable(),
+  artifact: z.unknown().optional(),
+  artifact_omitted_bytes: z.number().int().min(0).nullable().optional(),
+  deliverable: deliverableSchema.nullable().optional(),
+  note: z.string().max(500).nullable().optional(),
+})
 const caseOutputsSchema = z.object({
   contract: z.literal('knowbot-test-run/v1'),
   run_id: z.string(),
   case_id: z.string().regex(CASE_ID),
-  deliverable: z
-    .object({
-      path: z.string().max(1024),
-      text: z.string(),
-      truncated: z.boolean().optional(),
-      step_id: z.string().max(128).nullable().optional(), // 哪一步写的
-    })
-    .nullable()
-    .optional(),
+  plan_version: z.number().int().min(1).nullable().optional(),
+  final_outputs: z.array(finalOutputSchema).max(30).optional(),
+  deliverable: deliverableSchema.nullable().optional(),
   deliverable_note: z.string().max(500).nullable().optional(),
   steps: z.array(stepOutputSchema).max(200).optional(),
   error: z.string().max(500).nullable().optional(),

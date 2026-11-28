@@ -209,7 +209,8 @@
     "createDraft": "孵出准专家",
     "hatch": {
       "title": "孵化",
-      "pick": "孵化哪一版创意（只能选受理了的）",
+      "pick": "查看已受理的创意版本",
+      "previousVersion": "工作稿对应最新受理的创意版本。",
       "cancel": "先不孵化",
       "again": "照这个名称再孵化",
       "noAccepted": "这个名称还没有受理了的创意版本。",
@@ -444,6 +445,8 @@
       "line": "{name} · {n}"
     },
     "outputs": {
+      "planVersion": "计划版本 {version}",
+      "superseded": "已失效步骤",
       "title": "成稿与各步交回物",
       "none": "这次测试没有取到产出。",
       "fetchedAt": "取于 {at}",
@@ -892,6 +895,8 @@
     "published": "已出准专家 {version}.{revision}（平台模式）。",
     "roundStarted": "已发起一轮 AI，建议会直接给作者。",
     "send": {
+      "overlap": "你和作者修改了同一项。请核对要提交的提议。",
+      "keep": "保留我的编辑",
       "title": "提交为提议（改了 {n} 处）",
       "skipped": "挑数据、「高级」的改动不会提交（作者自己定）。",
       "reason": "这次改动的理由（作者会看到）",

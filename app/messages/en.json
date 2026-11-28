@@ -209,7 +209,8 @@
     "createDraft": "Incubate the candidate",
     "hatch": {
       "title": "Incubation",
-      "pick": "Which idea version to incubate (accepted ones only)",
+      "pick": "View accepted idea version",
+      "previousVersion": "The workdraft is linked to the latest accepted idea.",
       "cancel": "Not now",
       "again": "Incubate this name again",
       "noAccepted": "This name has no accepted idea version yet.",
@@ -444,6 +445,8 @@
       "line": "{name} · {n}"
     },
     "outputs": {
+      "planVersion": "Plan version {version}",
+      "superseded": "Superseded step",
       "title": "Write-ups and step outputs",
       "none": "This test brought back no outputs.",
       "fetchedAt": "fetched {at}",
@@ -892,6 +895,8 @@
     "published": "Published candidate {version}.{revision} (platform mode).",
     "roundStarted": "Started an AI round; its suggestions go to the author.",
     "send": {
+      "overlap": "The author updated a field you are editing. Review your edits before submitting.",
+      "keep": "Keep my edits",
       "title": "Submit as proposals ({n} changes)",
       "skipped": "Changes to data picks and Advanced are not sent (the author decides them).",
       "reason": "Why (the author sees this)",

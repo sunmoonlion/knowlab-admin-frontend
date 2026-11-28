@@ -142,6 +142,25 @@ function CaseBody({ outputs }: { outputs: CaseOutputs }) {
           </p>
         )}
       </div>
+      {outputs.plan_version != null && <p>{t('planVersion', { version: outputs.plan_version })}</p>}
+      {(outputs.final_outputs ?? []).map((entry) => (
+        <details key={entry.instance_id + '-' + entry.method_id}>
+          <summary>
+            {entry.method_id} · {entry.instance_id}
+          </summary>
+          {entry.deliverable && <Markdown>{entry.deliverable.text}</Markdown>}
+          {entry.artifact != null && <pre>{JSON.stringify(entry.artifact, null, 2)}</pre>}
+          {entry.note && <p>{entry.note}</p>}
+          {entry.artifact_omitted_bytes != null && (
+            <p>{t('omitted', { bytes: entry.artifact_omitted_bytes })}</p>
+          )}
+          {entry.result && (
+            <p>
+              {entry.result.id} · v{entry.result.version} · {entry.result.digest}
+            </p>
+          )}
+        </details>
+      ))}
       {steps.length > 0 ? (
         <div>
           <h4 className="text-muted-foreground mb-1 text-xs">{t('steps')}</h4>
@@ -169,6 +188,7 @@ function StepBlock({ step }: { step: StepOutput }) {
   const head = (
     <>
       <span className="font-mono text-xs">{step.step_id}</span>
+      {step.current === false && <span>{t('superseded')}</span>}
       {step.title ? ` · ${step.title}` : ''}
       {' · '}
       <span className={cn('font-medium', OUTCOME_TONE[step.outcome])}>

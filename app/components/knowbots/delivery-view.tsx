@@ -130,7 +130,11 @@ function ExpertProcess({ item, ...props }: CardProps & { item: DeliveryItem }) {
               : t('input.noTest')
           }
         >
-          {test ? (
+          {item.test_id && detail.isError ? (
+            <p role="alert">{t('loadFailed')}</p>
+          ) : item.test_id && detail.isPending ? (
+            <p>{t('loading')}</p>
+          ) : test ? (
             <div className="space-y-4">
               <Report test={test} />
               {/* 自助测的：平台的人看不到成稿与交回物（SDD 0046 第三节） */}
@@ -271,7 +275,9 @@ function OpenDelivery({
   // 没跑过、或上一次平台出错的才能发起；没通过的只能审成不过（重跑花作者的钱）
   const canRerun = !delivery.rerun || delivery.rerun.status === 'platform_error'
   const canApprove =
-    (!delivery.needs_rerun || rerunDone) && (delivery.listing === 'self' || category !== '')
+    (!delivery.needs_rerun || rerunDone) &&
+    (delivery.listing === 'self' ||
+      (categories.isSuccess && (categories.data ?? []).includes(category)))
   if (delivery.status === 'approved') {
     return (
       <div className="space-y-2">
@@ -371,6 +377,7 @@ function OpenDelivery({
         </div>
       ) : null}
       <p className="text-muted-foreground">{t('delivery.reviewHint')}</p>
+      {categories.isError && <p role="alert">{t('loadFailed')}</p>}
       <label className="block">
         {t(delivery.listing === 'public' ? 'delivery.categoryNeeded' : 'delivery.category')}
         <select

@@ -214,7 +214,8 @@ export function numberParser(options: { integer?: boolean; min?: number; max?: n
     if (!v) return { ok: true, value: undefined }
     if (!/^-?\d+(\.\d+)?$/.test(v)) return { ok: false }
     const n = Number(v)
-    if (options.integer && !Number.isInteger(n)) return { ok: false }
+    if (!Number.isFinite(n)) return { ok: false }
+    if (options.integer && !Number.isSafeInteger(n)) return { ok: false }
     if (options.min !== undefined && n < options.min) return { ok: false }
     if (options.max !== undefined && n > options.max) return { ok: false }
     return { ok: true, value: n }
