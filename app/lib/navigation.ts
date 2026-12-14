@@ -1,3 +1,4 @@
+import { rolesForPage } from './staff-access'
 import {
   ChartNoAxesCombined,
   ClipboardCheck,
@@ -42,28 +43,28 @@ export const adminNavigation: readonly AdminNavigationItem[] = [
     path: '/acceptance',
     labelKey: 'acceptance',
     icon: ClipboardCheck,
-    requiredRoles: ['admin', 'operator'],
+    requiredRoles: rolesForPage('acceptance'),
   },
   {
     key: 'incubation',
     path: '/incubation',
     labelKey: 'incubation',
     icon: Egg,
-    requiredRoles: ['admin', 'operator'],
+    requiredRoles: rolesForPage('incubation'),
   },
   {
     key: 'tests',
     path: '/tests',
     labelKey: 'tests',
     icon: FlaskConical,
-    requiredRoles: ['admin', 'operator'],
+    requiredRoles: rolesForPage('tests'),
   },
   {
     key: 'delivery',
     path: '/delivery',
     labelKey: 'delivery',
     icon: PackageCheck,
-    requiredRoles: ['admin', 'operator'],
+    requiredRoles: rolesForPage('delivery'),
   },
   {
     key: 'reference',

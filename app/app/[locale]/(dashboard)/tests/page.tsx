@@ -1,8 +1,9 @@
+import { rolesForPage } from '@/lib/staff-access'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
 import { TestsView } from '@/components/knowbots/tests-view'
-import { requireBrowserSession } from '@/lib/server/auth-session'
+import { requireAnyRole } from '@/lib/server/auth-session'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -26,7 +27,7 @@ export default async function Page({
   const query = await searchParams
   const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : undefined)
   const category = CATEGORIES.find((c) => c === one(query.category))
-  const session = await requireBrowserSession(locale)
+  const session = await requireAnyRole(locale, rolesForPage('tests'))
   const t = await getTranslations('knowbots.pages.tests')
   return (
     <div data-route-class="authenticated-workspace">

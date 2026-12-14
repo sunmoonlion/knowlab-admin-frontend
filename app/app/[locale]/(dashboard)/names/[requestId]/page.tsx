@@ -1,8 +1,9 @@
+import policy from '@/lib/staff-policy.json'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
 import { NameView } from '@/components/knowbots/name-view'
-import { requireBrowserSession } from '@/lib/server/auth-session'
+import { requireAnyRole } from '@/lib/server/auth-session'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -19,7 +20,7 @@ export default async function NamePage({
   params: Promise<{ locale: string; requestId: string }>
 }) {
   const { locale, requestId } = await params
-  await requireBrowserSession(locale)
+  await requireAnyRole(locale, ['admin', 'operator', ...policy.actions.request_detail])
   const t = await getTranslations('knowbots.pages.name')
   return (
     <div data-route-class="authenticated-workspace">

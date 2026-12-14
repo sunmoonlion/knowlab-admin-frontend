@@ -1,8 +1,9 @@
+import policy from '@/lib/staff-policy.json'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
 import { OperatorWorkdraft } from '@/components/knowbots/operator-workdraft'
-import { requireBrowserSession } from '@/lib/server/auth-session'
+import { requireAnyRole } from '@/lib/server/auth-session'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -19,7 +20,7 @@ export default async function OperatorWorkdraftPage({
   params: Promise<{ locale: string; requestId: string }>
 }) {
   const { locale, requestId } = await params
-  const session = await requireBrowserSession(locale)
+  const session = await requireAnyRole(locale, ['admin', 'operator', ...policy.actions.operator_workdraft])
   const t = await getTranslations('operatorWorkdraft')
   return (
     <div data-route-class="authenticated-workspace">
