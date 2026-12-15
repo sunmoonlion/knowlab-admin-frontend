@@ -29,8 +29,15 @@ export function loadFailed(error: unknown, t: Translate): string {
 
 /** 左边栏旁的数：每栏「等我们」的条数。没有这几栏权限的账号取不到，就不显示。 */
 export function useCounts(enabled: boolean) {
-  const counts = useQuery({ queryKey: [...KEY, 'counts'], queryFn: fetchCounts, enabled })
-  return enabled && counts.data ? counts.data : null
+  const counts = useQuery({
+    queryKey: [...KEY, 'counts'],
+    queryFn: fetchCounts,
+    enabled,
+    refetchInterval: 15000,
+    retry: false,
+    gcTime: 0,
+  })
+  return enabled && !counts.isError && counts.data ? counts.data : null
 }
 
 // 认得的错误码说清楚怎么办：平台测试、平台发起的 AI 一轮在作者的电脑上、用作者的 key 跑
@@ -60,6 +67,9 @@ export function useFeedback() {
   const queryClient = useQueryClient()
   const [failed, setFailed] = useState<string | null>(null)
   const onError = (error: unknown) => {
+    if (error instanceof ApiClientError && [401, 403, 404, 409].includes(error.status)) {
+      void queryClient.invalidateQueries({ queryKey: KEY })
+    }
     const code = problem(error)
     setFailed(
       error instanceof ApiClientError && error.status === 403
@@ -319,11 +329,13 @@ export function ProcessHeader({
   title,
   badge,
   requestId,
+  itemId,
   owner,
 }: {
   title: React.ReactNode
   badge?: React.ReactNode
   requestId: string
+  itemId?: string
   owner: string
 }) {
   const t = useTranslations('knowbots')
@@ -335,7 +347,14 @@ export function ProcessHeader({
       </div>
       <p className="text-muted-foreground text-sm break-all">
         {t('owner', { owner })} ·{' '}
-        <Link href={`/names/${requestId}`} className="underline underline-offset-2">
+        <Link
+          href={
+            itemId
+              ? { pathname: '/names/' + requestId, query: { item_id: itemId } }
+              : '/names/' + requestId
+          }
+          className="underline underline-offset-2"
+        >
           {t('toName')}
         </Link>
       </p>

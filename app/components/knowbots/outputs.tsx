@@ -33,8 +33,11 @@ export function TestOutputs({ test, csrfToken, onDone, onError }: CardProps & { 
     queryKey: [...KEY, 'outputs', test.test_id, finished.length],
     queryFn: () => fetchOutputs(test.test_id),
     enabled: finished.length > 0,
+    gcTime: 0,
+    retry: false,
+    refetchInterval: 15000,
   })
-  // 补取：刷新会为有结论、还没取到的用例再取一次，测完的也行（审读 10-19）
+  // 经办期间可补取已完成的用例，授权结束后收起。
   const fetchAgain = useMutation({
     mutationFn: () => testAction(test.test_id, 'refresh', csrfToken),
     onSuccess: () => onDone(),
@@ -47,7 +50,7 @@ export function TestOutputs({ test, csrfToken, onDone, onError }: CardProps & { 
     <section className="bg-card rounded-xl border p-4 text-sm shadow-sm" aria-label={t('title')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-medium">{t('title')}</h3>
-        {outputs.data && !outputs.data.consent_needed && missing.length > 0 ? (
+        {!outputs.isError && outputs.data && !outputs.data.consent_needed && missing.length > 0 ? (
           <button
             type="button"
             className="secondary-button"

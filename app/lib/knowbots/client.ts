@@ -4,6 +4,9 @@ import type { z } from 'zod'
 
 import {
   acceptanceBoardSchema,
+  assignmentReceipt,
+  assignmentsSchema,
+  type Assignment,
   categoriesSchema,
   countsSchema,
   deliveryBoardSchema,
@@ -63,28 +66,50 @@ const BASE = '/api/admin/v1'
 const id = (value: string) => encodeURIComponent(value)
 
 // ---------- 四栏与详情页（SDD 0037 第七、第九节） ----------
+function selected(target?: string, itemId?: string) {
+  const params = new URLSearchParams()
+  if (target) params.set('target', target)
+  if (itemId) params.set('item_id', itemId)
+  return params.size ? '?' + params.toString() : ''
+}
+
 export async function fetchCounts(): Promise<Counts> {
   return parse(countsSchema, await requestJson(`${BASE}/knowbot-counts`)).counts
 }
 
-export async function fetchAcceptance(): Promise<AcceptanceItem[]> {
-  return parse(acceptanceBoardSchema, await requestJson(`${BASE}/knowbot-board/acceptance`)).items
+export async function fetchAcceptance(target?: string, itemId?: string): Promise<AcceptanceItem[]> {
+  return parse(
+    acceptanceBoardSchema,
+    await requestJson(`${BASE}/knowbot-board/acceptance${selected(target, itemId)}`),
+  ).items
 }
 
-export async function fetchIncubation(): Promise<IncubationItem[]> {
-  return parse(incubationBoardSchema, await requestJson(`${BASE}/knowbot-board/incubation`)).items
+export async function fetchIncubation(target?: string, itemId?: string): Promise<IncubationItem[]> {
+  return parse(
+    incubationBoardSchema,
+    await requestJson(`${BASE}/knowbot-board/incubation${selected(target, itemId)}`),
+  ).items
 }
 
-export async function fetchTests(): Promise<TestItem[]> {
-  return parse(testsBoardSchema, await requestJson(`${BASE}/knowbot-board/tests`)).items
+export async function fetchTests(target?: string, itemId?: string): Promise<TestItem[]> {
+  return parse(
+    testsBoardSchema,
+    await requestJson(`${BASE}/knowbot-board/tests${selected(target, itemId)}`),
+  ).items
 }
 
-export async function fetchDelivery(): Promise<DeliveryItem[]> {
-  return parse(deliveryBoardSchema, await requestJson(`${BASE}/knowbot-board/delivery`)).items
+export async function fetchDelivery(target?: string, itemId?: string): Promise<DeliveryItem[]> {
+  return parse(
+    deliveryBoardSchema,
+    await requestJson(`${BASE}/knowbot-board/delivery${selected(target, itemId)}`),
+  ).items
 }
 
-export async function fetchDetail(requestId: string): Promise<Detail> {
-  return parse(detailSchema, await requestJson(`${BASE}/knowbot-requests/${id(requestId)}`))
+export async function fetchDetail(requestId: string, itemId?: string): Promise<Detail> {
+  return parse(
+    detailSchema,
+    await requestJson(`${BASE}/knowbot-requests/${id(requestId)}${selected(undefined, itemId)}`),
+  )
 }
 
 // ---------- 受理 ----------
@@ -99,9 +124,11 @@ export async function accept(
   version: number,
   body: AcceptanceInput,
   csrfToken: string,
+  assignment: string,
 ): Promise<void> {
   await requestJson(`${BASE}/knowbot-requests/${id(requestId)}/versions/${version}/acceptance`, {
     method: 'POST',
+    headers: { 'X-Lab-Assignment': assignment },
     csrfToken,
     body,
   })
@@ -225,8 +252,8 @@ export async function stopExpert(expertId: string, reason: string, csrfToken: st
 // ---------- 测试中的问题 ----------
 const QUESTIONS = `${BASE}/knowbot-questions`
 
-export async function fetchQuestions(): Promise<Question[]> {
-  return parse(questionsSchema, await requestJson(QUESTIONS)).questions
+export async function fetchQuestions(target?: string, itemId?: string): Promise<Question[]> {
+  return parse(questionsSchema, await requestJson(QUESTIONS + selected(target, itemId))).questions
 }
 
 export type AnswerInput = { decision?: 'approve' | 'deny'; option_id?: string; text?: string }
@@ -267,9 +294,11 @@ export async function decideLight(
   grantId: string,
   body: { accepted: boolean; reason?: string },
   csrfToken: string,
+  assignment: string,
 ): Promise<Grant> {
   const answer = await requestJson(`${BASE}/knowbot-grants/${id(grantId)}/decision`, {
     method: 'POST',
+    headers: { 'X-Lab-Assignment': assignment },
     csrfToken,
     body,
   })
@@ -322,7 +351,11 @@ export async function previewOperator(requestId: string): Promise<Preview> {
 }
 
 // 平台模式出一版：准专家记平台；最新一版创意要正式受理过，出处只认作者的
-export async function publishOperator(requestId: string, csrfToken: string, previewToken: string): Promise<Published> {
+export async function publishOperator(
+  requestId: string,
+  csrfToken: string,
+  previewToken: string,
+): Promise<Published> {
   const answer = await requestJson(`${workdraftOf(requestId)}/publish`, {
     method: 'POST',
     body: { preview_token: previewToken },
@@ -332,7 +365,12 @@ export async function publishOperator(requestId: string, csrfToken: string, prev
 }
 
 export async function fetchOperatorRounds(requestId: string, before: number | null = null) {
-  return parse(roundsSchema, await requestJson(`${workdraftOf(requestId)}/incubations${before === null ? '' : `?before=${before}`}`))
+  return parse(
+    roundsSchema,
+    await requestJson(
+      `${workdraftOf(requestId)}/incubations${before === null ? '' : `?before=${before}`}`,
+    ),
+  )
 }
 
 // 运营发起一轮 AI：在作者的账号、作者的电脑上、用作者的 key，上限是作者设的
@@ -347,4 +385,46 @@ export async function startOperatorRound(
     body,
   })
   return parse(oneRoundSchema, answer).incubation
+}
+
+export type QueueView = 'mine' | 'available' | 'supervise'
+export async function assignments(
+  view: QueueView,
+  column: Assignment['stage'] | undefined,
+  filters: { request_id: string; kind: string; due: string; assigned: string; after?: string },
+) {
+  const params = new URLSearchParams({ view })
+  if (column) params.set('column', column)
+  for (const [name, value] of Object.entries(filters)) {
+    if (value) params.set(name, value)
+  }
+  return parse(assignmentsSchema, await requestJson(`${BASE}/knowbot-assignments?${params}`))
+}
+export async function changeAssignment(
+  row: Assignment,
+  action: 'claim' | 'release' | 'recall',
+  operationId: string,
+  reason: string,
+  csrfToken: string,
+) {
+  const receipt = parse(
+    assignmentReceipt,
+    await requestJson(`${BASE}/knowbot-assignments/${id(row.request_id)}`, {
+      method: 'POST',
+      csrfToken,
+      body: {
+        item_id: row.item_id,
+        revision: row.revision,
+        action,
+        reason,
+        operation_id: operationId,
+      },
+    }),
+  )
+  if (receipt.operation_id !== operationId || receipt.revision !== row.revision + 1)
+    throw new KnowbotContractError()
+  return receipt
+}
+export async function assignedDetail(row: Assignment) {
+  return fetchDetail(row.request_id, row.item_id)
 }

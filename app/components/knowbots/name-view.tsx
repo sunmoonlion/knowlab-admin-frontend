@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl'
 
 import type { Detail, Event, Summary } from '@/contracts/knowbots'
 import { Link } from '@/i18n/navigation'
+import { ApiClientError } from '@/lib/api/client'
+import { AssignmentQueue } from './assignment-queue'
 import { fetchDetail } from '@/lib/knowbots/client'
 
 import { Card, KEY, loadFailed, useWhen, type Translate } from './shared'
@@ -13,12 +15,30 @@ import { Card, KEY, loadFailed, useWhen, type Translate } from './shared'
 // 每条写哪个过程、输入、输出、谁、何时，点了去那一栏看那一条。一生不是一条直线（测试跑着
 // 时用户又改了创意），所以不写单一的「当前在哪段」。
 
-export function NameView({ requestId }: { requestId: string }) {
+export function NameView({ requestId, itemId }: { requestId: string; itemId?: string }) {
   const t = useTranslations('knowbots')
   const detail = useQuery({
-    queryKey: [...KEY, 'detail', requestId],
-    queryFn: () => fetchDetail(requestId),
+    refetchInterval: 15000,
+    retry: false,
+    gcTime: 0,
+    queryKey: [...KEY, 'detail', requestId, itemId],
+    queryFn: () => fetchDetail(requestId, itemId),
   })
+  if (detail.error instanceof ApiClientError) {
+    if (!itemId && detail.error.status === 409)
+      return (
+        <>
+          <p className="mt-4 text-sm">{t('queue.selectItem')}</p>
+          <AssignmentQueue locate={requestId} csrfToken="" />
+        </>
+      )
+    if (detail.error.status === 404)
+      return (
+        <p role="status" className="mt-4 text-sm">
+          {t('queue.changed')}
+        </p>
+      )
+  }
   if (detail.isError)
     return <p className="text-destructive mt-6 text-sm">{loadFailed(detail.error, t)}</p>
   if (detail.isPending) return <p className="text-muted-foreground mt-6 text-sm">{t('loading')}</p>

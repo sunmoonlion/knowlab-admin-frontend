@@ -1,4 +1,5 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { QueryClient } from '@tanstack/react-query'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { OperatorWorkdraft } from '@/components/knowbots/operator-workdraft'
@@ -77,6 +78,17 @@ beforeEach(() => {
 })
 
 describe('平台孵化的工作稿（专家孵化方案第十二节）', () => {
+  it('复查分派失败后收起已载入的工作稿和提议', async () => {
+    const client = new QueryClient()
+    renderWith(<OperatorWorkdraft requestId={REQUEST} csrfToken={CSRF} />, client)
+    await screen.findByLabelText(w.expert.name)
+    vi.mocked(fetchOperatorWorkdraft).mockRejectedValue(new Error('assignment unavailable'))
+    await act(async () => client.invalidateQueries())
+    expect(await screen.findByText(m.loadFailed)).toBeInTheDocument()
+    expect(screen.queryByLabelText(w.expert.name)).toBeNull()
+    expect(screen.queryByText('一句话说清')).toBeNull()
+  })
+
   it('改了格子写理由提交为提议；没提交的改动不能出一版', async () => {
     vi.mocked(propose).mockResolvedValue(workdraft())
     renderWith(<OperatorWorkdraft requestId={REQUEST} csrfToken={CSRF} />)

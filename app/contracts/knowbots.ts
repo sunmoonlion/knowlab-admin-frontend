@@ -167,7 +167,7 @@ const testSchema = z.object({
   report: reportSchema.nullable(),
   // 0012 之前测的（从准专家上搬来的那一次）：再之前的没留记录
   backfilled: z.boolean(),
-  run_id: z.string(),
+  run_id: z.string().nullable(),
   budget_limit: z.string().nullable(),
   timeout_seconds: z.number().int().nullable(),
   started_by: z.string().nullable(),
@@ -321,6 +321,7 @@ const summarySchema = z.object({
 })
 
 const brief = {
+  item_id: z.string().uuid().optional(),
   request_id: z.string().uuid(),
   title: z.string().min(1).max(80),
   owner_subject: z.string().min(1).max(512),
@@ -391,12 +392,14 @@ export const countsSchema = z.object({
 // 那一位准专家，只看它，不看创意）
 const formalItem = z.object({
   ...brief,
+  assignment: z.string().uuid(),
   acceptance_kind: z.literal('formal'),
   category: z.enum(['pending', 'accepted', 'rejected']),
   ...versionSchema.shape,
 })
 const lightItem = z.object({
   ...brief,
+  assignment: z.string().uuid(),
   acceptance_kind: z.literal('light'),
   category: z.enum(['light_pending', 'light_accepted', 'light_declined']),
   draft: draftSchema,
@@ -592,3 +595,29 @@ export type Event = z.infer<typeof eventSchema>
 export type Outputs = z.infer<typeof outputsSchema>
 export type CaseOutputs = z.infer<typeof caseOutputsSchema>
 export type StepOutput = z.infer<typeof stepOutputSchema>
+
+const assignment = z
+  .object({
+    request_id: z.string().uuid(),
+    item_id: z.string().uuid(),
+    revision: z.number().int().nonnegative(),
+    source_revision: z.number().int().positive(),
+    assigned: z.boolean(),
+    stage: z.enum(['acceptance', 'incubation', 'tests', 'delivery']),
+    kind: z.enum(['incubate', 'test', 'rules', 'review', 'return', 'retry']),
+    deadline: z.string().nullable(),
+    target: z.string().optional(),
+    title: z.string().optional(),
+  })
+  .strict()
+export type Assignment = z.infer<typeof assignment>
+export const assignmentsSchema = z.object({
+  contract_version: z.literal(1),
+  items: z.array(assignment),
+  next: z.string().uuid().nullable(),
+})
+export const assignmentReceipt = z.object({
+  contract_version: z.literal(1),
+  operation_id: z.string().uuid(),
+  revision: z.number().int().positive(),
+})

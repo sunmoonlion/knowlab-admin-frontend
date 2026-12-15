@@ -17,7 +17,6 @@ import {
   voidDelivery,
 } from '@/lib/knowbots/client'
 
-import { TestOutputs } from './outputs'
 import { Report } from './reference'
 import {
   Badge,
@@ -45,16 +44,30 @@ type Filter = (typeof FILTERS)[number]
 export function DeliveryView({
   csrfToken,
   picked: initialPick,
+  itemId,
   category,
 }: {
   csrfToken: string
   picked?: string
+  itemId?: string
   category?: Filter
 }) {
   const t = useTranslations('knowbots')
-  const board = useQuery({ queryKey: [...KEY, 'board', 'delivery'], queryFn: fetchDelivery })
+  const board = useQuery({
+    refetchInterval: 15000,
+    retry: false,
+    gcTime: 0,
+    queryKey: [...KEY, 'board', 'delivery', initialPick, itemId],
+    queryFn: () => fetchDelivery(initialPick, itemId),
+  })
   const { failed, onError, onDone } = useFeedback()
   const [picked, setPicked] = useState<string | null>(initialPick ?? null)
+  if (initialPick && board.isSuccess && !board.data.length)
+    return (
+      <p role="status" className="mt-4 text-sm">
+        {t('queue.changed')}
+      </p>
+    )
   return (
     <ColumnLayout
       title={t('columns.delivery')}
@@ -104,10 +117,13 @@ export function DeliveryView({
 
 function ExpertProcess({ item, ...props }: CardProps & { item: DeliveryItem }) {
   const t = useTranslations('knowbots')
-  // 输入：出这版专家的那次测试（结果、成稿与各步交回物）
+  // 交付岗只取对应测试的结论。
   const detail = useQuery({
-    queryKey: [...KEY, 'detail', item.request_id],
-    queryFn: () => fetchDetail(item.request_id),
+    refetchInterval: 15000,
+    retry: false,
+    gcTime: 0,
+    queryKey: [...KEY, 'detail', item.request_id, item.item_id],
+    queryFn: () => fetchDetail(item.request_id, item.item_id),
   })
   const test = detail.data?.tests.find((x) => x.test_id === item.test_id)
   return (
@@ -117,6 +133,7 @@ function ExpertProcess({ item, ...props }: CardProps & { item: DeliveryItem }) {
           title={`${item.title} · ${t('expertVersion', { version: item.version })}`}
           badge={<Badge tone={EXPERT_TONE[item.stage]}>{t(`expertStage.${item.stage}`)}</Badge>}
           requestId={item.request_id}
+          itemId={item.item_id}
           owner={item.owner_subject}
         />
         {item.manual_release ? <p role="status">{t('manualRelease.notice')}</p> : null}
@@ -137,8 +154,6 @@ function ExpertProcess({ item, ...props }: CardProps & { item: DeliveryItem }) {
           ) : test ? (
             <div className="space-y-4">
               <Report test={test} />
-              {/* 自助测的：平台的人看不到成稿与交回物（SDD 0046 第三节） */}
-              {test.mode === 'platform' ? <TestOutputs test={test} {...props} /> : null}
             </div>
           ) : (
             <p className="text-muted-foreground">{t('delivery.noTestRecord')}</p>

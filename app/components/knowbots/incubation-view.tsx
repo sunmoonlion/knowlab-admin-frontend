@@ -56,19 +56,33 @@ export function draftState(draft: Draft, t: ReturnType<typeof useTranslations<'k
 export function IncubationView({
   csrfToken,
   picked: initialPick,
+  itemId,
   category,
 }: {
   csrfToken: string
   picked?: string
+  itemId?: string
   category?: Filter
 }) {
   const t = useTranslations('knowbots')
-  const board = useQuery({ queryKey: [...KEY, 'board', 'incubation'], queryFn: fetchIncubation })
+  const board = useQuery({
+    refetchInterval: 15000,
+    retry: false,
+    gcTime: 0,
+    queryKey: [...KEY, 'board', 'incubation', initialPick, itemId],
+    queryFn: () => fetchIncubation(initialPick, itemId),
+  })
   const { failed, onError, onDone } = useFeedback()
   const [picked, setPicked] = useState<string | null>(initialPick ?? null)
   // 正在给哪个名称孵化（从准专家那里点「再孵化」）
   const [hatching, setHatching] = useState<string | null>(null)
   const props = { csrfToken, onDone, onError }
+  if (initialPick && board.isSuccess && !board.data.length)
+    return (
+      <p role="status" className="mt-4 text-sm">
+        {t('queue.changed')}
+      </p>
+    )
   return (
     <ColumnLayout
       title={t('columns.incubation')}
@@ -134,10 +148,13 @@ export function IncubationView({
   )
 }
 
-function useDetail(requestId: string) {
+function useDetail(requestId: string, itemId?: string) {
   return useQuery({
-    queryKey: [...KEY, 'detail', requestId],
-    queryFn: () => fetchDetail(requestId),
+    refetchInterval: 15000,
+    retry: false,
+    gcTime: 0,
+    queryKey: [...KEY, 'detail', requestId, itemId],
+    queryFn: () => fetchDetail(requestId, itemId),
   })
 }
 
@@ -168,7 +185,7 @@ function Hatch({
   onCancel?: () => void
 }) {
   const t = useTranslations('knowbots')
-  const detail = useDetail(item.request_id)
+  const detail = useDetail(item.request_id, item.item_id)
   const accepted = (detail.data?.versions ?? []).filter((v) => v.acceptance?.accepted)
   const [chosen, setChosen] = useState<number | null>(null)
   const version =
@@ -184,6 +201,7 @@ function Hatch({
       <ProcessHeader
         title={`${t('hatch.title')} · ${item.title}`}
         requestId={item.request_id}
+        itemId={item.item_id}
         owner={item.owner_subject}
       />
       {detail.isError ? (
@@ -282,11 +300,12 @@ function DraftProcess({
 }: CardProps & { item: IncubationItem; draft: Draft; onHatch: () => void }) {
   const t = useTranslations('knowbots')
   const when = useWhen()
-  const detail = useDetail(item.request_id)
-  const version = detail.data?.versions.find((v) => v.version === draft.request_version)
+  const detail = useDetail(item.request_id, item.item_id)
+  const version = (detail.isError ? undefined : detail.data)?.versions.find(
+    (v) => v.version === draft.request_version,
+  )
   const act = useMutation({
-    mutationFn: (action: 'review-request' | 'rules-review') =>
-      draftAction(draft.draft_id, action, csrfToken),
+    mutationFn: (action: 'review-request') => draftAction(draft.draft_id, action, csrfToken),
     onSuccess: () => onDone(),
     onError,
   })
@@ -298,6 +317,7 @@ function DraftProcess({
           title={`${t('draftLabel', { label: draft.label })} · ${item.title}`}
           badge={<Badge tone={draftTone(draft)}>{draftState(draft, t)}</Badge>}
           requestId={item.request_id}
+          itemId={item.item_id}
           owner={item.owner_subject}
         />
         <Card title={t('incubation.next')}>
@@ -326,18 +346,6 @@ function DraftProcess({
                 <p className="text-muted-foreground">
                   {t('reviewedBy', { who: draft.rules_reviewed_by })}
                 </p>
-              ) : review?.state !== 'not_ok' ? (
-                <div className="space-y-2">
-                  <p className="text-muted-foreground">{t('reviewHint')}</p>
-                  <button
-                    type="button"
-                    className="primary-button"
-                    disabled={act.isPending}
-                    onClick={() => act.mutate('rules-review')}
-                  >
-                    {t('review')}
-                  </button>
-                </div>
               ) : null}
               {draft.blocked === 'version_taken' ? (
                 <p className="text-amber-800 dark:text-amber-300">{t('blocked.version_taken')}</p>

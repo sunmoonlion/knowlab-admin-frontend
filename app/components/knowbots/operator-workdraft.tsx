@@ -40,8 +40,11 @@ export function OperatorWorkdraft({
   const loaded = useQuery({
     queryKey: [...KEY, 'operator-workdraft', requestId],
     queryFn: () => fetchOperatorWorkdraft(requestId),
+    retry: false,
+    gcTime: 0,
+    refetchInterval: 15000,
   })
-  if (loaded.isError && !loaded.data)
+  if (loaded.isError)
     return (
       <p className="text-destructive mt-6 text-sm" role="alert">
         {t('loadFailed')}
@@ -99,6 +102,8 @@ function Editor({
   const preview = useQuery({
     queryKey: [...KEY, 'operator-preview', requestId, server.revision],
     queryFn: () => previewOperator(requestId),
+    gcTime: 0,
+    retry: false,
   })
   const rounds = useInfiniteQuery({
     queryKey: [...KEY, 'operator-rounds', requestId],
@@ -106,11 +111,12 @@ function Editor({
     queryFn: ({ pageParam }) => fetchOperatorRounds(requestId, pageParam),
     getNextPageParam: (page) => page.next_before,
   })
-  const visibleRounds = rounds.data?.pages.flatMap((page) => page.incubations) ?? []
+  const visibleRounds = rounds.isError ? [] : (rounds.data?.pages.flatMap((page) => page.incubations) ?? [])
   const refresh = () =>
     client.invalidateQueries({ queryKey: [...KEY, 'operator-workdraft', requestId] })
   const send = useMutation({
-    mutationFn: (_submitted: WorkdraftBody) => propose(requestId, drafted, csrfToken),
+    mutationFn: (submitted: WorkdraftBody) =>
+      propose(requestId, toProposals(server.body, submitted, reason.trim()).proposals, csrfToken),
     onSuccess: async (_, submitted) => {
       setBody((current) => (current === submitted ? server.body : current))
       setReason((current) => (current === reason ? '' : current))

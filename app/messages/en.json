@@ -102,7 +102,7 @@
     "output": "Output",
     "owner": "user {owner}",
     "runtime": "runtime {runtime}",
-    "toName": "Everything about this name",
+    "toName": "View assigned records",
     "byAt": "{who} · {at}",
     "columns": {
       "acceptance": "Acceptance",
@@ -429,15 +429,51 @@
       },
       "delivery": {
         "title": "Delivery",
-        "intro": "(Return first if the platform incubated and tested it) → the author submits it → review (own use reaches here only if automatic checks fail; public gets a full review, self-tested ones are rerun first) → deliver to knowmart. Listed versions can be stopped; All experts lists every version of every name."
+        "intro": "Review rule sources, return results, review submissions or retry delivery for your assigned items."
       },
       "name": {
         "title": "Name",
-        "intro": "The life of one name: the latest of each process, and the record in time order."
+        "intro": "Records covered by your current assignment and the author’s authorization."
       }
     },
+    "queue": {
+      "kind": "All types",
+      "due": "All deadlines",
+      "dated": "Has a deadline",
+      "status": "All assignments",
+      "selectItem": "Choose the assigned item to inspect.",
+      "mine": "Assigned to me",
+      "available": "Available",
+      "supervise": "Manage assignments",
+      "claim": "Claim",
+      "release": "Return to queue",
+      "recall": "Recall",
+      "reason": "Reason for handoff",
+      "open": "Open item",
+      "revision": "Revision {version}",
+      "deadline": "Due {date}",
+      "noDeadline": "No deadline",
+      "unassigned": "Unassigned",
+      "assigned": "Assigned",
+      "empty": "No items for this role in this view.",
+      "error": "Could not verify assignments. Check again.",
+      "retry": "Refresh",
+      "search": "Find by request ID",
+      "previous": "Previous",
+      "next": "Next",
+      "changed": "Assignment or authorization changed. Check the queue again.",
+      "failed": "No receipt received. Check the queue and retry with the same operation ID if needed.",
+      "done": "Assignment updated.",
+      "incubate": "Incubation",
+      "test": "Single test",
+      "review": "Delivery review",
+      "rules": "Check rule sources",
+      "retryDelivery": "Retry delivery",
+      "handback": "Return result",
+      "reviewHint": "Verify the source of each rule for this revision."
+    },
     "todo": {
-      "title": "Waiting for us",
+      "title": "My tasks",
       "line": "{name} · {n}"
     },
     "outputs": {
@@ -891,7 +927,7 @@
     "title": "Platform workdraft",
     "loading": "Loading the workdraft…",
     "loadFailed": "Not available: the author has not asked the platform, it is not accepted yet, or the authorisation was revoked or expired.",
-    "backToName": "All records of this name",
+    "backToName": "View assigned records",
     "intro": "The same cells the author uses. Your changes do not go in directly: write a reason and submit them as proposals; they count once the author accepts them on the web, and sources still come only from the author. Data picks and Advanced are the author's to decide.",
     "sent": "Sent {n} proposals; waiting for the author.",
     "published": "Published candidate {version}.{revision} (platform mode).",

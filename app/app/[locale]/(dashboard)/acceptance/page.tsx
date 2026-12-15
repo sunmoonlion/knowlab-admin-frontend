@@ -1,3 +1,4 @@
+import { AssignmentQueue } from '@/components/knowbots/assignment-queue'
 import { rolesForPage } from '@/lib/staff-access'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
@@ -35,7 +36,16 @@ export default async function Page({
         <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
         <p className="text-muted-foreground mt-2">{t('intro')}</p>
       </div>
-      <AcceptanceView csrfToken={session.csrf_token} picked={one(query.item)} category={category} />
+      <AssignmentQueue csrfToken={session.csrf_token} column="acceptance" />
+      {one(query.item) && (
+        <AcceptanceView
+          key={one(query.item_id) ?? one(query.item)}
+          csrfToken={session.csrf_token}
+          picked={one(query.item)}
+          itemId={one(query.item_id)}
+          category={category}
+        />
+      )}
     </div>
   )
 }

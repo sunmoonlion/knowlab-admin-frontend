@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { LogoutButton } from '@/components/auth/logout-button'
+import { AssignmentQueue } from '@/components/knowbots/assignment-queue'
+import { canPerform } from '@/lib/staff-access'
 import { KnowbotTodo } from '@/components/knowbots/todo'
 import { requireBrowserSession } from '@/lib/server/auth-session'
 
@@ -36,7 +38,15 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
           })}
         </p>
       </div>
-      <KnowbotTodo />
+      {canPerform(session.user.roles, 'lab_queue') && (
+        <>
+          {canPerform(session.user.roles, 'request_detail') && <KnowbotTodo />}
+          <AssignmentQueue
+            csrfToken={session.csrf_token}
+            supervise={canPerform(session.user.roles, 'reassign')}
+          />
+        </>
+      )}
       <div className="mt-6">
         <LogoutButton
           csrfToken={session.csrf_token}

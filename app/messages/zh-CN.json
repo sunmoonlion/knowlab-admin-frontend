@@ -102,7 +102,7 @@
     "output": "输出",
     "owner": "用户 {owner}",
     "runtime": "运行方 {runtime}",
-    "toName": "这个名称的全部记录",
+    "toName": "查看本事项记录",
     "byAt": "{who} · {at}",
     "columns": {
       "acceptance": "受理",
@@ -429,15 +429,51 @@
       },
       "delivery": {
         "title": "交付",
-        "intro": "（平台孵化、平台测的先交回）→ 作者提交交付 → 审核（自用的自动查不过才到这里；公开的完整审核，自助测的先重跑）→ 交 knowmart。上架了的可以停用；「全部专家」列出每个名称的每一版。"
+        "intro": "按当前分派核对规则出处、交回成果、审核提交或重试交付。"
       },
       "name": {
         "title": "名称",
-        "intro": "一个名称的一生：每个过程最新的一项，和按时间排的记录。"
+        "intro": "查看当前分派和委托范围内的记录。"
       }
     },
+    "queue": {
+      "kind": "全部类型",
+      "due": "全部期限",
+      "dated": "有截止时间",
+      "status": "全部分派状态",
+      "selectItem": "这份申请有多项经办记录，请选择要查看的事项。",
+      "mine": "分给我的事项",
+      "available": "可领取",
+      "supervise": "分派管理",
+      "claim": "领取",
+      "release": "退回队列",
+      "recall": "收回分派",
+      "reason": "交接原因",
+      "open": "打开事项",
+      "revision": "修订 {version}",
+      "deadline": "截止 {date}",
+      "noDeadline": "未设期限",
+      "unassigned": "待领取",
+      "assigned": "已分派",
+      "empty": "当前岗位在此范围内没有事项。",
+      "error": "暂时无法核实当前分派，请重查。",
+      "retry": "重新查询",
+      "search": "按申请号查找",
+      "previous": "上一页",
+      "next": "下一页",
+      "changed": "分派或授权有变，请重新核对队列。",
+      "failed": "未收到办理回执，请先重查。仍未办理时可用原操作号重试。",
+      "done": "已更新分派。",
+      "incubate": "代孵",
+      "test": "单次代测",
+      "review": "交付审核",
+      "rules": "核对规则出处",
+      "retryDelivery": "重新交付",
+      "handback": "交回结果",
+      "reviewHint": "请逐项核对本轮规则的出处。"
+    },
     "todo": {
-      "title": "等我们",
+      "title": "我的待办",
       "line": "{name} · {n}"
     },
     "outputs": {
@@ -891,7 +927,7 @@
     "title": "平台孵化的工作稿",
     "loading": "正在读工作稿…",
     "loadFailed": "读不到：作者没请平台孵化、还没受理、授权撤了或到期了。",
-    "backToName": "这个名称的全部记录",
+    "backToName": "查看本事项记录",
     "intro": "和作者用的是同一套格子。你改的不直接进稿：改完写一句理由，「提交为提议」，作者在 web端逐条接受了才算；出处照样只认作者。挑数据、「高级」由作者自己定，你不提议。",
     "sent": "已提交 {n} 条提议，等作者处理。",
     "published": "已出准专家 {version}.{revision}（平台模式）。",

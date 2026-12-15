@@ -16,10 +16,13 @@ export async function generateMetadata(): Promise<Metadata> {
 // 一个名称的详情页（SDD 0037 第九节）：地址独立，四栏里点「这个名称的全部记录」进来
 export default async function NamePage({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<{ item_id?: string | string[] }>
   params: Promise<{ locale: string; requestId: string }>
 }) {
   const { locale, requestId } = await params
+  const { item_id } = await searchParams
   await requireAnyRole(locale, policy.actions.request_detail)
   const t = await getTranslations('knowbots.pages.name')
   return (
@@ -28,7 +31,7 @@ export default async function NamePage({
         <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
         <p className="text-muted-foreground mt-2">{t('intro')}</p>
       </div>
-      <NameView requestId={requestId} />
+      <NameView requestId={requestId} itemId={typeof item_id === 'string' ? item_id : undefined} />
     </div>
   )
 }

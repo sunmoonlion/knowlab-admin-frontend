@@ -160,6 +160,7 @@ describe('受理', () => {
           reason: '',
         },
         CSRF,
+        TEST,
       ),
     )
     fireEvent.change(screen.getByLabelText(k.acceptance.reason), {
@@ -202,6 +203,7 @@ describe('轻受理（SDD 0046 第四节）', () => {
     vi.mocked(fetchAcceptance).mockResolvedValue([
       {
         ...BRIEF,
+        assignment: TEST,
         acceptance_kind: 'light',
         category: 'light_pending',
         draft: draft({ mode: 'self' }),
@@ -234,6 +236,7 @@ describe('轻受理（SDD 0046 第四节）', () => {
         '33333333-3333-4333-8333-333333333333',
         { accepted: true },
         CSRF,
+        TEST,
       ),
     )
   })
@@ -271,8 +274,7 @@ describe('孵化', () => {
     renderWith(<IncubationView csrfToken={CSRF} category="done" />)
     fireEvent.click(await screen.findByRole('button', { name: k.incubation.askUser }))
     await waitFor(() => expect(draftAction).toHaveBeenCalledWith(DRAFT, 'review-request', CSRF))
-    fireEvent.click(screen.getByRole('button', { name: k.review }))
-    await waitFor(() => expect(draftAction).toHaveBeenCalledWith(DRAFT, 'rules-review', CSRF))
+    expect(screen.queryByRole('button', { name: k.review })).toBeNull()
     expect(screen.getAllByText(/毛利率口径 — user_text：创意 v2 第 4 问/).length).toBeGreaterThan(0)
   })
 

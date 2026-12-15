@@ -46,17 +46,31 @@ const FILTER_OF = {
 export function AcceptanceView({
   csrfToken,
   picked: initialPick,
+  itemId,
   category,
 }: {
   csrfToken: string
   picked?: string
+  itemId?: string
   category?: Filter
 }) {
   const t = useTranslations('knowbots')
   const when = useWhen()
-  const board = useQuery({ queryKey: [...KEY, 'board', 'acceptance'], queryFn: fetchAcceptance })
+  const board = useQuery({
+    refetchInterval: 15000,
+    retry: false,
+    gcTime: 0,
+    queryKey: [...KEY, 'board', 'acceptance', initialPick, itemId],
+    queryFn: () => fetchAcceptance(initialPick, itemId),
+  })
   const { failed, onError, onDone } = useFeedback()
   const [picked, setPicked] = useState<string | null>(initialPick ?? null)
+  if (initialPick && board.isSuccess && !board.data.length)
+    return (
+      <p role="status" className="mt-4 text-sm">
+        {t('queue.changed')}
+      </p>
+    )
   return (
     <ColumnLayout
       title={t('columns.acceptance')}
@@ -151,6 +165,7 @@ function AcceptanceProcess({ item, ...props }: CardProps & { item: FormalItem })
         <ProcessHeader
           title={`${item.title} · ${t('ideaVersion', { version: item.version })}`}
           requestId={item.request_id}
+          itemId={item.item_id}
           owner={item.owner_subject}
         />
         {/* 输入：选中的这一版创意，完整显示 */}
@@ -191,7 +206,13 @@ function AcceptanceForm({ item, csrfToken, onDone, onError }: CardProps & { item
   const [reason, setReason] = useState('')
   const decide = useMutation({
     mutationFn: (accepted: boolean) =>
-      accept(item.request_id, item.version, { checks, accepted, reason: reason.trim() }, csrfToken),
+      accept(
+        item.request_id,
+        item.version,
+        { checks, accepted, reason: reason.trim() },
+        csrfToken,
+        item.assignment,
+      ),
     onSuccess: () => onDone(),
     onError,
   })
@@ -268,6 +289,7 @@ function LightProcess({ item, csrfToken, onDone, onError }: CardProps & { item: 
         item.grant.grant_id,
         accepted ? { accepted } : { accepted, reason: reason.trim() },
         csrfToken,
+        item.assignment,
       ),
     onSuccess: () => onDone(),
     onError,
@@ -277,6 +299,7 @@ function LightProcess({ item, csrfToken, onDone, onError }: CardProps & { item: 
       <ProcessHeader
         title={`${item.title} · ${t('draftLabel', { label: item.draft.label })}`}
         requestId={item.request_id}
+        itemId={item.item_id}
         owner={item.owner_subject}
       />
       <Card title={t('light.title')}>

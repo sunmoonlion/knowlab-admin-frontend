@@ -52,7 +52,14 @@ export function version(overrides: Partial<Version> = {}): Version {
 }
 
 export function acceptanceItem(overrides: Partial<FormalItem> = {}): FormalItem {
-  return { ...BRIEF, acceptance_kind: 'formal', category: 'pending', ...version(), ...overrides }
+  return {
+    ...BRIEF,
+    assignment: TEST,
+    acceptance_kind: 'formal',
+    category: 'pending',
+    ...version(),
+    ...overrides,
+  }
 }
 
 export function draft(overrides: Partial<Draft> = {}): Draft {
@@ -269,7 +276,10 @@ export function outputs(overrides: Partial<Outputs> = {}): Outputs {
   }
 }
 
-export function renderWith(node: React.ReactNode, client = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
+export function renderWith(
+  node: React.ReactNode,
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
   return render(
     <QueryClientProvider client={client}>
       <NextIntlClientProvider locale="zh-CN" messages={messages} timeZone="Asia/Shanghai">

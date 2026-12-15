@@ -39,18 +39,38 @@ const keyOf = (item: TestItem) =>
 export function TestsView({
   csrfToken,
   picked: initialPick,
+  itemId,
   category,
 }: {
   csrfToken: string
   picked?: string
+  itemId?: string
   category?: Filter
 }) {
   const t = useTranslations('knowbots')
-  const board = useQuery({ queryKey: [...KEY, 'board', 'tests'], queryFn: fetchTests })
-  const questions = useQuery({ queryKey: [...KEY, 'questions'], queryFn: fetchQuestions })
+  const board = useQuery({
+    refetchInterval: 15000,
+    retry: false,
+    gcTime: 0,
+    queryKey: [...KEY, 'board', 'tests', initialPick, itemId],
+    queryFn: () => fetchTests(initialPick, itemId),
+  })
+  const questions = useQuery({
+    refetchInterval: 15000,
+    retry: false,
+    gcTime: 0,
+    queryKey: [...KEY, 'questions', initialPick, itemId],
+    queryFn: () => fetchQuestions(initialPick, itemId),
+  })
   const { failed, onError, onDone } = useFeedback()
   const [picked, setPicked] = useState<string | null>(initialPick ?? null)
   const props = { csrfToken, onDone, onError }
+  if (initialPick && board.isSuccess && !board.data.length)
+    return (
+      <p role="status" className="mt-4 text-sm">
+        {t('queue.changed')}
+      </p>
+    )
   return (
     <ColumnLayout
       title={t('columns.tests')}
@@ -102,7 +122,9 @@ export function TestsView({
             test={current.test}
             questionsFailed={questions.isError}
             retryQuestions={() => void questions.refetch()}
-            questions={(questions.data ?? []).filter((q) => q.draft_id === current.test?.draft_id)}
+            questions={(questions.isError ? [] : (questions.data ?? [])).filter(
+              (q) => q.draft_id === current.test?.draft_id,
+            )}
             {...props}
           />
         ) : current.draft ? (
@@ -141,6 +163,7 @@ function StartProcess({
         title={`${t('draftLabel', { label: draft.label })} · ${item.title}`}
         badge={<Badge tone={draftTone(draft)}>{draftState(draft, t)}</Badge>}
         requestId={item.request_id}
+        itemId={item.item_id}
         owner={item.owner_subject}
       />
       <Card title={t('tests.start')}>
@@ -219,6 +242,7 @@ function TestProcess({
           title={`${t('testLabel', { number: test.number, label: test.label ?? '—' })} · ${item.title}`}
           badge={<Badge tone={TEST_TONE[test.status]}>{t(`testStatus.${test.status}`)}</Badge>}
           requestId={item.request_id}
+          itemId={item.item_id}
           owner={item.owner_subject}
         />
         <Card>
