@@ -47,6 +47,7 @@ export function AssignmentQueue({ csrfToken, column, supervise, locate }: Props)
     gcTime: 0,
   })
   const rows = queue.isError ? [] : (queue.data?.items ?? [])
+  const verificationPending = queue.isSuccess && queue.data.verification_pending
   const next = !queue.isError && queue.data?.next
   const expired = queue.error instanceof ApiClientError && queue.error.status === 409
   const refresh = () => client.invalidateQueries({ queryKey: KEY })
@@ -155,12 +156,19 @@ export function AssignmentQueue({ csrfToken, column, supervise, locate }: Props)
       <p role="status" className="text-muted-foreground mt-2">
         {message}
       </p>
+      {verificationPending && (
+        <p role="status" className="my-2">
+          {t('verificationPending')}
+        </p>
+      )}
       {queue.isError ? (
         <p role="alert">{t(expired ? 'changed' : 'error')}</p>
       ) : queue.isPending ? (
         <p>…</p>
       ) : !rows.length ? (
-        <p className="text-muted-foreground">{t('empty')}</p>
+        verificationPending ? null : (
+          <p className="text-muted-foreground">{t('empty')}</p>
+        )
       ) : (
         <ol className="divide-y">
           {rows.map((row) => (

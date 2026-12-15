@@ -18,7 +18,10 @@ const row = {
 }
 
 function reply(data: object, status = 200) {
-  return Response.json({ contract_version: 1, next: null, ...data }, { status })
+  return Response.json(
+    { contract_version: 1, next: null, verification_pending: false, ...data },
+    { status },
+  )
 }
 
 afterEach(() => vi.unstubAllGlobals())
@@ -123,4 +126,19 @@ it('an old application link with multiple assignments offers a read-only choice'
   expect(screen.queryByRole('button', { name: '领取' })).toBeNull()
   expect(screen.queryByRole('button', { name: '退回队列' })).toBeNull()
   expect(api).toHaveBeenCalledTimes(2)
+})
+
+it('clears a previously listed title and distinguishes pending verification from an empty queue', async () => {
+  const api = vi.fn(async () =>
+    reply({ items: [{ ...row, title: '已授权标题', assigned: true, target: REQUEST + ':1' }] }),
+  )
+  vi.stubGlobal('fetch', api)
+  renderWith(<AssignmentQueue csrfToken={CSRF} />)
+  await screen.findByText(/已授权标题/)
+  api.mockImplementation(async () => reply({ items: [], verification_pending: true }))
+  fireEvent.click(screen.getByRole('button', { name: '重新查询' }))
+  await screen.findByText(/经办资格尚待核实/)
+  expect(screen.queryByText('当前岗位在此范围内没有事项。')).toBeNull()
+  expect(screen.queryByText(/已授权标题/)).toBeNull()
+  expect(screen.queryByRole('link')).toBeNull()
 })

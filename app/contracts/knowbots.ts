@@ -614,6 +614,7 @@ export type Assignment = z.infer<typeof assignment>
 export const assignmentsSchema = z.object({
   contract_version: z.literal(1),
   items: z.array(assignment),
+  verification_pending: z.boolean(),
   next: z.string().uuid().nullable(),
 })
 export const assignmentReceipt = z.object({

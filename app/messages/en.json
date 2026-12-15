@@ -441,6 +441,7 @@
       "due": "All deadlines",
       "dated": "Has a deadline",
       "status": "All assignments",
+      "verificationPending": "Some items are hidden while eligibility is unverified. Refresh or ask your manager to check the assignment.",
       "selectItem": "Choose the assigned item to inspect.",
       "mine": "Assigned to me",
       "available": "Available",
