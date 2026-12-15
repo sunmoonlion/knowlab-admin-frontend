@@ -20,7 +20,7 @@ export default async function NamePage({
   params: Promise<{ locale: string; requestId: string }>
 }) {
   const { locale, requestId } = await params
-  await requireAnyRole(locale, ['admin', 'operator', ...policy.actions.request_detail])
+  await requireAnyRole(locale, policy.actions.request_detail)
   const t = await getTranslations('knowbots.pages.name')
   return (
     <div data-route-class="authenticated-workspace">

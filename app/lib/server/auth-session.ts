@@ -41,7 +41,7 @@ export async function requireBrowserSession(locale: string) {
 
 export async function requireAnyRole(locale: string, roles: readonly string[]) {
   const session = await requireBrowserSession(locale)
-  if (!roles.some((role) => session.user.roles.includes(role))) {
+  if (session.user.roles.length !== 1 || !roles.some((role) => session.user.roles.includes(role))) {
     redirect(`/${locale}/forbidden`)
   }
   return session

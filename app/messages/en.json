@@ -17,8 +17,8 @@
     "back": "Back"
   },
   "public": {
-    "title": "A secure and auditable governance console foundation",
-    "description": "Identity, authorization, session, data access and release boundaries are governed by explicit contracts.",
+    "title": "KnowLab administration",
+    "description": "Sign in with your staff account to handle the items assigned to you.",
     "login": "Administrator sign in",
     "workspace": "Open governance console"
   },
@@ -42,16 +42,14 @@
     "errorAuthFailed": "Sign-in failed. Verify the Casdoor Admin application, callback URL and backend logs.",
     "errorNoCode": "No authorization code was returned. Start sign-in again.",
     "errorOAuthGeneric": "Authorization was denied or cancelled. Please try again.",
-    "dashboardWelcome": "Welcome to SunmoonAI Admin",
-    "signedInAs": "Administrator: {name}",
+    "dashboardWelcome": "After switching assignments, reopen the item under your current assignment.",
+    "signedInAs": "Signed in as {name}",
     "signupSuccessHint": "Sign-up succeeded. Sign in to enter this site."
   },
   "nav": {
     "home": "Home",
     "dashboard": "Governance console",
     "settings": "Settings",
-    "reference": "CRUD reference",
-    "richReference": "Rich capability reference",
     "mainNavigation": "Administration navigation",
     "breadcrumb": "Breadcrumb",
     "openTabs": "Open pages",
@@ -59,8 +57,6 @@
     "collapseMenu": "Collapse navigation",
     "expandMenu": "Expand navigation",
     "closeTab": "Close {name}",
-    "governance": "Administration capability migration",
-    "governanceDescription": "P0-007E will add navigation, authorization, CRUD, audit and shared tooling on this foundation.",
     "acceptance": "Acceptance",
     "incubation": "Incubation",
     "tests": "Tests",
@@ -82,9 +78,9 @@
   "knowbots": {
     "loading": "Loading…",
     "loadFailed": "Could not load. Refresh and try again.",
-    "noPermission": "This account has no admin access (needs the admin or operator role). Sign out and sign in with an admin account.",
+    "noPermission": "Check your current assignment and access to this item.",
     "actionFailed": "That did not work ({code}).",
-    "adminOnly": "This step needs the knowlab:release permission (accept, incubate, deliver, end a stuck test). Admin and operator both have it now; otherwise switch accounts.",
+    "adminOnly": "Check the job and assignment required for this step.",
     "errorCodes": {
       "author_has_no_computer": "The author has no computer to test on yet: platform tests run on the computer and folder of the author's last own test. Ask the author to connect a computer in knowbench and run one own test in knowlab, then start again.",
       "test_computer_unavailable": "The author's computer or folder cannot be used now (removed, or the folder is no longer allowed): ask the author to reconnect it in knowbench, then start again.",

@@ -23,13 +23,15 @@ export function KnowbotTodo() {
     <section className="bg-card mt-8 rounded-xl border p-5 shadow-sm" aria-label={t('title')}>
       <h2 className="font-medium">{t('title')}</h2>
       <ul className="mt-2 flex flex-wrap gap-3 text-sm">
-        {rows.map((r) => (
-          <li key={r.key}>
-            <Link href={`/${r.key}`} className="underline underline-offset-2">
-              {t('line', { name: nav(r.key), n: r.n })}
-            </Link>
-          </li>
-        ))}
+        {rows.map((r) =>
+          r.n === undefined ? null : (
+            <li key={r.key}>
+              <Link href={`/${r.key}`} className="underline underline-offset-2">
+                {t('line', { name: nav(r.key), n: r.n })}
+              </Link>
+            </li>
+          ),
+        )}
       </ul>
     </section>
   )

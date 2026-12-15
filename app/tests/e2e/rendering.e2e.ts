@@ -19,7 +19,7 @@ test('public route is rendered and indexable', async ({ page }) => {
   expect(response?.status()).toBe(200)
   await expect(
     page.getByRole('heading', {
-      name: 'A secure and auditable governance console foundation',
+      name: 'KnowLab administration',
     }),
   ).toBeVisible()
   await expect(page.locator('[data-route-class="public-content"]')).toBeVisible()
@@ -56,7 +56,7 @@ test('workspace route renders only after the paired backend validates its opaque
   expect(response?.status()).toBe(200)
   expect(response?.headers()['cache-control']).toContain('no-store')
   await expect(page.locator('[data-route-class="authenticated-workspace"]')).toBeVisible()
-  await expect(page.getByText('Administrator: Paired E2E User')).toBeVisible()
+  await expect(page.getByText('Signed in as Paired E2E User')).toBeVisible()
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
 })
 
@@ -74,26 +74,23 @@ test('admin shell exposes role-filtered navigation, tabs and interface preferenc
       sameSite: 'Lax',
     },
   ])
-  await page.goto('/en/reference')
+  await page.goto('/en/settings')
   await expect(page.getByRole('navigation', { name: 'Administration navigation' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'CRUD and audit reference' })).toBeVisible()
-  await expect(page.getByRole('table', { name: 'Reference resources' })).toBeVisible()
-  await expect(page.getByRole('navigation', { name: 'Open pages' })).toContainText(
-    'CRUD reference',
+  await expect(page.getByRole('heading', { name: 'Interface settings' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Open pages' })).toContainText('Settings')
+  await expect(page.getByRole('combobox', { name: 'Current assignment' })).toHaveValue(
+    'knowlab.operations',
   )
 
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await expect(page.getByRole('dialog', { name: 'Interface settings' })).toBeVisible()
   await page.getByRole('button', { name: 'Dark' }).click()
   await expect(page.locator('html')).toHaveClass(/dark/)
   await page.getByRole('button', { name: '中文' }).click()
-  await expect(page).toHaveURL(/\/zh-CN\/reference$/)
+  await expect(page).toHaveURL(/\/zh-CN\/settings$/)
 })
 
-test('rich capability route keeps unsafe markup as text and honors reduced motion', async ({
-  context,
-  page,
-}) => {
+test('workspace honors reduced motion', async ({ context, page }) => {
   await context.addCookies([
     {
       name: 'sunmoonai_knowlab_admin_sid',
@@ -105,12 +102,7 @@ test('rich capability route keeps unsafe markup as text and honors reduced motio
     },
   ])
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/en/rich-reference')
-  await expect(page.getByRole('heading', { name: 'Rich capability boundaries' })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Safe Markdown boundary preview' })).toContainText(
-    '<script>alert(1)</script>',
-  )
-  await expect(page.locator('script').filter({ hasText: 'alert(1)' })).toHaveCount(0)
+  await page.goto('/en/dashboard')
   const reducedMotion = await page.locator('.admin-sidebar').evaluate((element) => ({
     matches: matchMedia('(prefers-reduced-motion: reduce)').matches,
     transitionSeconds: Number.parseFloat(getComputedStyle(element).transitionDuration) || 0,
@@ -126,17 +118,35 @@ test('server authorization denies a directly entered route that the role cannot 
   await context.addCookies([
     {
       name: 'sunmoonai_knowlab_admin_sid',
-      value: 'operator-session',
+      value: 'e2e-session',
       domain: '127.0.0.1',
       path: '/',
       httpOnly: true,
       sameSite: 'Lax',
     },
   ])
-  await page.goto('/en/rich-reference')
+  await page.goto('/en/acceptance')
   await expect(page).toHaveURL(/\/en\/forbidden$/)
   await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Rich capability reference' })).toHaveCount(0)
+})
+
+test('unassigned account cannot render business content', async ({
+  context,
+  page,
+}) => {
+  await context.addCookies([
+    {
+      name: 'sunmoonai_knowlab_admin_sid',
+      value: 'no-job-session',
+      domain: '127.0.0.1',
+      path: '/',
+      httpOnly: true,
+      sameSite: 'Lax',
+    },
+  ])
+  await page.goto('/en/acceptance')
+  await expect(page.getByText('No assignments.', { exact: false })).toBeVisible()
+  await expect(page.locator('.admin-sidebar')).toHaveCount(0)
 })
 
 test('responsive shell uses one mobile navigation drawer', async ({ context, page }) => {
@@ -155,8 +165,8 @@ test('responsive shell uses one mobile navigation drawer', async ({ context, pag
   await page.getByRole('button', { name: 'Open navigation' }).click()
   const navigation = page.getByRole('navigation', { name: 'Administration navigation' })
   await expect(navigation).toBeVisible()
-  await navigation.getByRole('link', { name: 'CRUD reference' }).click()
-  await expect(page).toHaveURL(/\/en\/reference$/)
+  await navigation.getByRole('link', { name: 'Settings' }).click()
+  await expect(page).toHaveURL(/\/en\/settings$/)
   await expect(page.locator('.admin-sidebar')).not.toHaveClass(/admin-sidebar-mobile-open/)
 })
 

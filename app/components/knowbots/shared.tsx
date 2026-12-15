@@ -54,7 +54,7 @@ export const KNOWN_ERRORS = [
   'delivered_in_knowmart',
 ] as const
 
-/** 动作的结果：成了刷新四栏共用的数据，没成说为什么（没有 knowlab:release 的要说清楚）。 */
+/** 办理后刷新当前岗位的计数，失败时说明原因。 */
 export function useFeedback() {
   const t = useTranslations('knowbots')
   const queryClient = useQueryClient()

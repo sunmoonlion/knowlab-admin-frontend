@@ -377,12 +377,14 @@ export const detailSchema = z.object({
 
 export const countsSchema = z.object({
   contract_version: z.literal(1),
-  counts: z.object({
-    acceptance: z.number().int().min(0),
-    incubation: z.number().int().min(0),
-    tests: z.number().int().min(0),
-    delivery: z.number().int().min(0),
-  }),
+  counts: z
+    .object({
+      acceptance: z.number().int().min(0),
+      incubation: z.number().int().min(0),
+      tests: z.number().int().min(0),
+      delivery: z.number().int().min(0),
+    })
+    .partial(),
 })
 
 // 受理栏两种（SDD 0046 第四节）：正式受理（作者请了平台孵化的创意版本）、轻受理（作者交平台测的

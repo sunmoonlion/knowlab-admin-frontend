@@ -17,8 +17,8 @@
     "back": "返回"
   },
   "public": {
-    "title": "安全、可审计的治理控制台底座",
-    "description": "身份、权限、会话、数据访问和发布边界均由明确契约约束。",
+    "title": "KnowLab 管理端",
+    "description": "使用业务账号登录，按当前岗位办理分派给你的事项。",
     "login": "管理员登录",
     "workspace": "进入治理控制台"
   },
@@ -42,16 +42,14 @@
     "errorAuthFailed": "登录未完成。请核对 Casdoor Admin 应用、回调地址及后端日志。",
     "errorNoCode": "未收到授权码，请从本页重新登录。",
     "errorOAuthGeneric": "授权被拒绝或已取消，请重试。",
-    "dashboardWelcome": "欢迎使用 SunmoonAI 管理后台",
-    "signedInAs": "当前管理员：{name}",
+    "dashboardWelcome": "切换岗位后，请从当前岗位重新打开要办理的事项。",
+    "signedInAs": "经办人 {name}",
     "signupSuccessHint": "注册成功。请点击登录进入本站。"
   },
   "nav": {
     "home": "首页",
     "dashboard": "治理控制台",
     "settings": "设置",
-    "reference": "CRUD 参考",
-    "richReference": "富能力参考",
     "mainNavigation": "管理端导航",
     "breadcrumb": "面包屑",
     "openTabs": "已打开页面",
@@ -59,8 +57,6 @@
     "collapseMenu": "收起导航",
     "expandMenu": "展开导航",
     "closeTab": "关闭{name}",
-    "governance": "管理能力迁移中枢",
-    "governanceDescription": "P0-007E 将在此基础上逐项迁入菜单、权限、CRUD、审计和通用工具能力。",
     "acceptance": "受理",
     "incubation": "孵化",
     "tests": "测试",
@@ -82,9 +78,9 @@
   "knowbots": {
     "loading": "正在读取……",
     "loadFailed": "读取失败，请刷新再试。",
-    "noPermission": "当前账号没有管理权限（要 admin 或 operator 角色）。请退出，用管理员账号登录。",
+    "noPermission": "当前岗位不能查看，请核对经办范围。",
     "actionFailed": "操作没成功（{code}）。",
-    "adminOnly": "这一步要 knowlab:release 权限（受理、孵化、交付、判定卡住）。现在 admin、operator 都有；没有的请换账号。",
+    "adminOnly": "当前岗位不能办理此步骤，请核对岗位和事项分派。",
     "errorCodes": {
       "author_has_no_computer": "作者还没有能测的电脑：平台测试在作者上次自助测试用的那台电脑、那个目录上跑。请作者先去 knowbench 接入一台电脑、在 knowlab 自己测一次，再回来发起。",
       "test_computer_unavailable": "作者那台电脑或那个目录现在用不了（移除了、目录不在白名单里）：请作者先去 knowbench 重新接入，再回来发起。",

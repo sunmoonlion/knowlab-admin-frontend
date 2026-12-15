@@ -20,7 +20,7 @@ export default async function OperatorWorkdraftPage({
   params: Promise<{ locale: string; requestId: string }>
 }) {
   const { locale, requestId } = await params
-  const session = await requireAnyRole(locale, ['admin', 'operator', ...policy.actions.operator_workdraft])
+  const session = await requireAnyRole(locale, policy.actions.operator_workdraft)
   const t = await getTranslations('operatorWorkdraft')
   return (
     <div data-route-class="authenticated-workspace">
