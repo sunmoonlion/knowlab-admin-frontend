@@ -256,7 +256,7 @@ export async function fetchQuestions(target?: string, itemId?: string): Promise<
   return parse(questionsSchema, await requestJson(QUESTIONS + selected(target, itemId))).questions
 }
 
-export type AnswerInput = { decision?: 'approve' | 'deny'; option_id?: string; text?: string }
+export type AnswerInput = { option_id?: string; text?: string }
 
 export async function answerQuestion(
   questionId: string,

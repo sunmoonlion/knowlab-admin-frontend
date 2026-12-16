@@ -339,7 +339,6 @@ const answeredSchema = z.object({
     .object({
       text: z.string().optional(),
       option_id: z.string().optional(),
-      decision: z.string().optional(),
       data: z
         .object({ items: z.array(z.object({ name: z.string().optional() })).default([]) })
         .optional(),
@@ -436,7 +435,7 @@ export const incubationBoardSchema = boardOf('incubation', incubationItem)
 export const testsBoardSchema = boardOf('tests', testItem)
 export const deliveryBoardSchema = boardOf('delivery', deliveryItem)
 
-// 测试中待人决定的问题（有人值守）：审批由我们答；判断与开步前的提问建出来就归用户，
+// 代测只显示执行许可的等待进度。普通问题先交给用户，
 // 运营写一句理由改派给自己（operator）才能答（C-L1，审读第 2 条）
 const questionSchema = z.object({
   question_id: z.string().uuid(),
@@ -453,7 +452,7 @@ const questionSchema = z.object({
   draft_id: z.string().uuid(),
   route: z.enum(['user', 'operator']).nullable(),
   route_reason: z.string().nullable(),
-  owner_subject: z.string(),
+  owner_subject: z.string().nullable(),
   last_error: z.string().nullable(),
   awaiting_delivery: z.boolean().optional(),
 })

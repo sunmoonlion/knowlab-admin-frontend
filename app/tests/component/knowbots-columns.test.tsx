@@ -655,7 +655,7 @@ describe('详情页', () => {
 })
 
 it.each([true, false])(
-  'keeps data confirmation with the author and displays sent=%s',
+  'keeps permissions and data with the author and displays sent=%s for procedural answers',
   async (sent) => {
     const base = {
       question_id: REQUEST,
@@ -679,14 +679,33 @@ it.each([true, false])(
       contract_version: 1,
       questions: [
         base,
-        { ...base, question_id: TEST, kind: 'tool_approval', route: null, text: 'allow tool' },
+        {
+          ...base,
+          question_id: TEST,
+          kind: 'tool_approval',
+          route: null,
+          text: 'private command',
+          owner_subject: null,
+        },
+        {
+          ...base,
+          question_id: DRAFT,
+          kind: 'question',
+          route: 'operator',
+          text: 'procedure',
+          options: [{ id: 'one', label: 'one option' }],
+        },
       ],
     }).questions
     vi.mocked(answerQuestion).mockResolvedValue(sent)
     renderWith(<OpenQuestions questions={rows} csrfToken={CSRF} />)
     expect(screen.getByText('pick data')).toBeVisible()
     expect(screen.queryByRole('button', { name: k.questions.take })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: k.questions.approve }))
+    expect(screen.getByText(k.questions.authorPermission)).toBeVisible()
+    expect(screen.queryByText('private command')).toBeNull()
+    expect(screen.queryByRole('button', { name: /批准|拒绝/ })).toBeNull()
+    expect(answerQuestion).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'one option' }))
     expect(await screen.findByRole('status')).toHaveTextContent(
       sent ? k.questions.sent : k.questions.saved,
     )

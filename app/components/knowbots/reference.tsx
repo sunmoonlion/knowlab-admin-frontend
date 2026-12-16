@@ -301,7 +301,7 @@ export function AnsweredList({ answered }: { answered: Answered[] }) {
             {a.text} →{' '}
             {a.answer?.data
               ? t('questions.confirmedMaterials', { count: a.answer.data.items.length })
-              : (a.answer?.text ?? a.answer?.option_id ?? a.answer?.decision)}{' '}
+              : (a.answer?.text ?? a.answer?.option_id)}{' '}
             ·{' '}
             {a.answered_by === 'user'
               ? t('answeredBy.user')
