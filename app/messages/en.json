@@ -94,6 +94,8 @@
       "binding_gone": "Some bound data is no longer available to the author.",
       "delivery_state": "This delivery has already ended; please refresh.",
       "binding_frozen_self_only": "Some data frozen with this version is for the author's use only and cannot change: a new version is needed to go public.",
+      "consent_unavailable": "Authorization could not be verified. Refresh to check again.",
+      "consent_ended": "Authorization has ended. Refresh to see the current status.",
       "rerun_attempts_used": "No reruns left for this delivery (at most 3 more after platform errors): reject it, or ask the author to withdraw and submit again.",
       "rerun_budget_used": "The author's rerun cost limit is used up (all reruns together): reject it, or ask the author to withdraw and submit with a higher limit.",
       "delivered_in_knowmart": "knowmart already took this version, so it cannot be voided: retry the delivery to record it."
@@ -349,6 +351,8 @@
       "noBindings": "The author bound no data.",
       "bindingProblem": "The licence pre-check of the bound data failed: {problem}",
       "bindingsOk": "{count} pieces of bound data passed the licence pre-check (frozen with this version).",
+      "rerunUnknown": "Rerun authorization is unverified. Wait for verification before starting.",
+      "rerunEnded": "The author withdrew rerun authorization. No new rerun can start.",
       "rerunNeeded": "Public and self-tested: start the platform rerun first (under the author's account, on the author's computer, cost limit CNY {budget}).",
       "rerunLine": "Platform rerun no. {number}: {status}",
       "startRerun": "Start rerun",

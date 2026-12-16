@@ -73,3 +73,20 @@ it('选择孵化旧版创意，预览正确切换，工作稿入口始终相同'
   expect(screen.getByText('# 我的方法')).toBeVisible()
   expect(screen.queryByRole('link', { name: hatch.openEditor })).toBeNull()
 })
+
+it.each([true, false, null])('重跑授权为 %s 时只展示已核实的操作', async (access) => {
+  const d = delivery({ rerun_authorized: access })
+  const item = deliveryItem({ category: 'to_review', stage: 'to_review', deliveries: [d] })
+  vi.mocked(fetchDelivery).mockResolvedValue([item])
+  vi.mocked(fetchDetail).mockResolvedValue(detail())
+  vi.mocked(fetchCategories).mockResolvedValue(['tools.lookup'])
+  renderWith(<DeliveryView csrfToken={CSRF} category="to_review" />)
+  const k = messages.knowbots.delivery
+  expect(await screen.findByRole('button', { name: k.approve })).toBeDisabled()
+  if (access) {
+    expect(screen.getByRole('button', { name: k.startRerun })).toBeEnabled()
+  } else {
+    expect(screen.queryByRole('button', { name: k.startRerun })).toBeNull()
+    expect(screen.getByText(access === false ? k.rerunEnded : k.rerunUnknown)).toBeVisible()
+  }
+})

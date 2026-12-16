@@ -288,7 +288,9 @@ function OpenDelivery({
   const findings = delivery.auto_check?.findings ?? []
   const rerunDone = delivery.rerun?.status === 'passed'
   // 没跑过、或上一次平台出错的才能发起；没通过的只能审成不过（重跑花作者的钱）
-  const canRerun = !delivery.rerun || delivery.rerun.status === 'platform_error'
+  const canRerun =
+    delivery.rerun_authorized === true &&
+    (!delivery.rerun || delivery.rerun.status === 'platform_error')
   const canApprove =
     (!delivery.needs_rerun || rerunDone) &&
     (delivery.listing === 'self' ||
@@ -368,8 +370,19 @@ function OpenDelivery({
                   number: delivery.rerun.number,
                   status: tt(delivery.rerun.status),
                 })
-              : t('delivery.rerunNeeded', { budget: delivery.budget_limit ?? '—' })}
+              : delivery.rerun_authorized
+                ? t('delivery.rerunNeeded', { budget: delivery.budget_limit ?? '—' })
+                : null}
           </p>
+          {!rerunDone && !delivery.rerun_authorized ? (
+            <p role="status">
+              {t(
+                delivery.rerun_authorized === false
+                  ? 'delivery.rerunEnded'
+                  : 'delivery.rerunUnknown',
+              )}
+            </p>
+          ) : null}
           {delivery.rerun?.report ? (
             <ul className="text-muted-foreground text-xs">
               {delivery.rerun.report.cases.map((c) => (

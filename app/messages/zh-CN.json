@@ -94,6 +94,8 @@
       "binding_gone": "所绑数据里有作者已经用不了的。",
       "delivery_state": "这次交付已经结束了，请刷新看看。",
       "binding_frozen_self_only": "这一版冻结的数据里有只许作者本人用的，冻结的改不了：要公开得出新一版。",
+      "consent_unavailable": "目前无法核实授权，请刷新后查看。",
+      "consent_ended": "授权已结束，请刷新查看当前进度。",
       "rerun_attempts_used": "这次交付的重跑已用完（平台出错后最多再跑 3 次）：请审成不过，或请作者撤回后再交。",
       "rerun_budget_used": "作者设的重跑费用上限已花完（几次重跑加起来算）：请审成不过，或请作者撤回后调高上限再交。",
       "delivered_in_knowmart": "knowmart 已经收下这一版了，不能作废：请点「重试交付」把交成补记上。"
@@ -349,6 +351,8 @@
       "noBindings": "作者没绑数据。",
       "bindingProblem": "所绑数据的许可预查没过：{problem}",
       "bindingsOk": "绑的数据 {count} 份，许可预查过了（交付时冻结在这一版）。",
+      "rerunUnknown": "暂时无法核实重跑授权，核实后才能发起。",
+      "rerunEnded": "作者已收回重跑授权，不能再发起重跑。",
       "rerunNeeded": "公开、自助测的：要先发起平台重跑（在作者的账号下、作者的电脑上，费用上限 {budget} 元）。",
       "rerunLine": "平台重跑第 {number} 次：{status}",
       "startRerun": "发起重跑",

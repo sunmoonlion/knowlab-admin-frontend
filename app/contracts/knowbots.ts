@@ -202,6 +202,7 @@ const deliverySchema = z.object({
   conversion: z.boolean(),
   test_mode: z.enum(['self', 'platform', 'unrun']),
   needs_rerun: z.boolean(),
+  rerun_authorized: z.boolean().nullable(),
   budget_limit: z.string().nullable(),
   status: z.enum(DELIVERY_STATUSES),
   submitted_at: when,

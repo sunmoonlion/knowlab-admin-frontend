@@ -152,6 +152,7 @@ export function delivery(overrides: Partial<Delivery> = {}): Delivery {
     conversion: false,
     test_mode: 'self',
     needs_rerun: true,
+    rerun_authorized: true,
     budget_limit: '5.00',
     status: 'reviewing',
     submitted_at: '2026-10-24T12:00:00Z',

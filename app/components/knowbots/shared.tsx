@@ -49,6 +49,8 @@ export const KNOWN_ERRORS = [
   'model_key_missing',
   'rerun_not_passed',
   'rerun_exists',
+  'consent_unavailable',
+  'consent_ended',
   'category_required',
   'binding_not_shareable',
   'binding_deleted',
