@@ -328,29 +328,6 @@ const brief = {
   owner_subject: z.string().min(1).max(512),
 }
 
-// 补充方法（SDD 0035，已取消）：旧的只读
-
-const answeredSchema = z.object({
-  question_id: z.string().uuid(),
-  kind: z.enum(['tool_approval', 'question', 'ask_before', 'data']),
-  case_id: z.string(),
-  key: z.string().nullable(),
-  text: z.string(),
-  answer: z
-    .object({
-      text: z.string().optional(),
-      option_id: z.string().optional(),
-      data: z
-        .object({ items: z.array(z.object({ name: z.string().optional() })).default([]) })
-        .optional(),
-    })
-    .nullable(),
-  answered_by: z.enum(['operator', 'user']).nullable(),
-  answered_at: when,
-  draft_id: z.string().uuid(),
-  route_reason: z.string().nullable(),
-})
-
 // 详情页的记录：哪个过程、输入、输出、谁、何时（各过程带的项不同）
 const eventSchema = z
   .object({ at: z.string(), kind: z.string(), by: z.string().nullable().optional() })
@@ -373,7 +350,6 @@ export const detailSchema = z.object({
   tests: z.array(testSchema),
   experts: z.array(expertSchema),
   timeline: z.array(eventSchema),
-  answered: z.array(answeredSchema),
 })
 
 export const countsSchema = z.object({
@@ -590,7 +566,6 @@ export type DeliveryItem = z.infer<typeof deliveryItem>
 export type Delivery = z.infer<typeof deliverySchema>
 export type Question = z.infer<typeof questionSchema>
 export type CaseResult = z.infer<typeof caseResultSchema>
-export type Answered = z.infer<typeof answeredSchema>
 export type Event = z.infer<typeof eventSchema>
 export type Outputs = z.infer<typeof outputsSchema>
 export type CaseOutputs = z.infer<typeof caseOutputsSchema>

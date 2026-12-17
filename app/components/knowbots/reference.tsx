@@ -6,7 +6,6 @@ import { useState } from 'react'
 
 import type {
   Acceptance,
-  Answered,
   CaseResult,
   Draft,
   Idea,
@@ -285,32 +284,6 @@ export function AcceptanceSheet({ acceptance }: { acceptance: Acceptance }) {
       <p className="text-muted-foreground text-xs">
         {t('byAt', { who: acceptance.decided_by, at: when(acceptance.decided_at) })}
       </p>
-    </div>
-  )
-}
-
-export function AnsweredList({ answered }: { answered: Answered[] }) {
-  const t = useTranslations('knowbots')
-  if (answered.length === 0) return <p className="text-muted-foreground">{t('noAnswered')}</p>
-  return (
-    <div className="space-y-2">
-      <p className="text-muted-foreground">{t('answeredTitle')}</p>
-      <ul className="space-y-1">
-        {answered.map((a) => (
-          <li key={a.question_id}>
-            {a.text} →{' '}
-            {a.answer?.data
-              ? t('questions.confirmedMaterials', { count: a.answer.data.items.length })
-              : (a.answer?.text ?? a.answer?.option_id)}{' '}
-            ·{' '}
-            {a.answered_by === 'user'
-              ? t('answeredBy.user')
-              : a.route_reason
-                ? t('answeredBy.operatorWhy', { reason: a.route_reason })
-                : t('answeredBy.operator')}
-          </li>
-        ))}
-      </ul>
     </div>
   )
 }

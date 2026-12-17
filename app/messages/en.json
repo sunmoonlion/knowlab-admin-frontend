@@ -184,8 +184,7 @@
     },
     "tabs": {
       "method": "Method",
-      "cases": "Acceptance cases",
-      "answered": "Answered questions"
+      "cases": "Acceptance cases"
     },
     "noCases": "No acceptance cases.",
     "expect": {
@@ -194,13 +193,6 @@
       "value": "Should be",
       "tolerance": "Tolerance",
       "rowMatch": "Select exactly one row matching {where}, then check {field}. Missing or duplicate rows fail."
-    },
-    "noAnswered": "No questions answered during tests yet.",
-    "answeredTitle": "Questions answered during tests (only the user's answers go into the next candidate's rule sources)",
-    "answeredBy": {
-      "operator": "answered by us",
-      "user": "answered by the user",
-      "operatorWhy": "answered by us ({reason})"
     },
     "manifest": "Expert manifest (knowbot-manifest/v2, JSON)",
     "badJson": "Not valid JSON.",
@@ -516,7 +508,6 @@
       "fromStepId": "written by step {step}"
     },
     "questions": {
-      "confirmedMaterials": "Confirmed materials: {count}",
       "sent": "The runtime received the answer.",
       "saved": "Answer saved. Delivery will be retried.",
       "pending": "Awaiting delivery to the runtime.",

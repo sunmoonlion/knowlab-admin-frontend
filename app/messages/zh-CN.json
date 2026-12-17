@@ -184,8 +184,7 @@
     },
     "tabs": {
       "method": "方法",
-      "cases": "验收用例",
-      "answered": "答过的问题"
+      "cases": "验收用例"
     },
     "noCases": "没有验收用例。",
     "expect": {
@@ -194,13 +193,6 @@
       "value": "应当是",
       "tolerance": "允许误差",
       "rowMatch": "按 {where} 唯一选行，核对 {field}；缺行或重复行不通过。"
-    },
-    "noAnswered": "测试中还没有答过的问题。",
-    "answeredTitle": "测试中答过的问题（只有用户答的写进下一位准专家的规则出处）",
-    "answeredBy": {
-      "operator": "我们答的",
-      "user": "用户答的",
-      "operatorWhy": "我们答的（{reason}）"
     },
     "manifest": "专家清单（knowbot-manifest/v2，JSON）",
     "badJson": "不是合法的 JSON。",
@@ -516,7 +508,6 @@
       "fromStepId": "{step} 这一步写的"
     },
     "questions": {
-      "confirmedMaterials": "已确认 {count} 份资料",
       "sent": "运行方已收到答复。",
       "saved": "答复已保存，等待重送。",
       "pending": "等待送达运行方。",

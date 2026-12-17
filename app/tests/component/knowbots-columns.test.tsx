@@ -712,19 +712,10 @@ it.each([true, false])(
   },
 )
 
-it('reads an operator detail after the author confirms materials', () => {
-  const item = {
-    question_id: REQUEST,
-    kind: 'data',
-    case_id: 'c1',
-    key: null,
-    text: 'test materials',
-    answer: { data: { grant_id: 'internal', items: [{ name: 'Report', material_id: '1' }] } },
-    answered_by: 'user',
-    answered_at: '2026-11-26T00:00:00Z',
-    draft_id: DRAFT,
-    route_reason: null,
+it('keeps private answers out of the assigned item detail', () => {
+  const payload = {
+    ...detail(),
+    answered: [{ text: 'private', answer: { data: { grant_id: 'internal' } } }],
   }
-  const got = detailSchema.parse({ ...detail(), answered: [item] }).answered[0]
-  expect(got.answer?.data).toEqual({ items: [{ name: 'Report' }] })
+  expect(detailSchema.parse(payload)).not.toHaveProperty('answered')
 })

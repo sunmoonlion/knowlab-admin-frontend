@@ -4,11 +4,11 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
-import type { Detail, Draft, IncubationItem } from '@/contracts/knowbots'
+import type { Draft, IncubationItem } from '@/contracts/knowbots'
 import { Link } from '@/i18n/navigation'
 import { draftAction, fetchDetail, fetchIncubation, handBack } from '@/lib/knowbots/client'
 
-import { AnsweredList, ManifestText, Rules, VersionBody } from './reference'
+import { ManifestText, Rules, VersionBody } from './reference'
 import {
   Badge,
   Card,
@@ -158,21 +158,6 @@ function useDetail(requestId: string, itemId?: string) {
   })
 }
 
-/** 写清单时要对照的：测试中用户答过的问题（进规则出处）。清单 v2 不绑数据（测试集另记）。 */
-function Materials({ detail }: { detail: Detail }) {
-  const t = useTranslations('knowbots')
-  return (
-    <details className="bg-card rounded-xl border p-4 text-sm shadow-sm">
-      <summary className="cursor-pointer font-medium">
-        {t('tabs.answered')} · {detail.answered.length}
-      </summary>
-      <div className="mt-3">
-        <AnsweredList answered={detail.answered} />
-      </div>
-    </details>
-  )
-}
-
 /** 孵化：读受理了的创意版本，到工作稿里改（改的是提议）、出一版；做完交还作者。 */
 function Hatch({
   item,
@@ -232,7 +217,6 @@ function Hatch({
           <Card title={t('input.idea', { version: version.version })}>
             <VersionBody version={version} />
           </Card>
-          <Materials detail={detail.data} />
           <Card title={t('hatch.editor')}>
             <p className="text-muted-foreground mb-3">{t('hatch.editorHint')}</p>
             <div className="flex flex-wrap items-center gap-2">
